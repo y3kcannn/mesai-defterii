@@ -3,6 +3,7 @@
 const APP_VERSION = '__APP_VERSION__';
 const CACHE_NAME = 'mesai-defteri-shell-' + APP_VERSION;
 // Yollar sw.js'in bulunduğu klasöre göre (Netlify kökü veya GitHub Pages alt klasörü)
+// Derlemede (scripts/build.mjs) SHELL'in JS/CSS girdileri index.html'deki ?v=<sürüm>'lü adreslerle değiştirilir.
 const BASE = new URL('./', self.location).pathname;
 const SHELL = ['', 'app.css', 'supabase.min.js', 'supabase-config.js', 'hesaplama.js', 'sync.js', 'app.js', 'alpine.min.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png', 'favicon-32.png'].map(f => BASE + f);
 // Ağ bu kadar sürede yanıt vermezse ve önbellekte tam eşleşen kopya varsa o sunulur
@@ -10,12 +11,13 @@ const SHELL = ['', 'app.css', 'supabase.min.js', 'supabase-config.js', 'hesaplam
 const SLOW_MS = 5000;
 
 self.addEventListener('install', event => {
-  // cache: 'reload' bypasses the HTTP cache so the new shell is really new.
+  // cache: 'no-cache' = sunucuya koşullu istek (ETag/304): yeni dosya yine gelir, ama sayfanın
+  // az önce indirdiği aynı dosya ikinci kez tam indirilmez.
   // Dosyalar tek tek önbelleğe alınır: biri inemezse (zayıf ağ) diğerleri yine çevrimdışı kabukta kalır
   // (addAll ya hep ya hiç: tek hata tüm kabuğu boş bırakıyordu; eksikler ilk kullanımda ağdan önbelleğe girer).
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => Promise.allSettled(SHELL.map(u => cache.add(new Request(u, { cache: 'reload' })))))
+      .then(cache => Promise.allSettled(SHELL.map(u => cache.add(new Request(u, { cache: 'no-cache' })))))
       .catch(() => {})
       .then(() => self.skipWaiting())
   );

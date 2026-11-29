@@ -1,5 +1,6 @@
 # Mesai Defteri'ni GitHub Pages'e yayınlar (main'e her gönderimde).
-# Derleme bağımlılıksız bir Node betiğidir: npm/pnpm kurulumu yok, runner'daki Node yeterli.
+# Derleme bir Node betiğidir; tek (isteğe bağlı) geliştirme bağımlılığı esbuild (küçültme için,
+# sürümü package-lock.json'da sabit). Kurulmazsa betik küçültmeden düz kopyalar.
 name: GitHub Pages
 on:
   push:
@@ -25,10 +26,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Bağımlılıkları kur (esbuild)
+        working-directory: artifacts/mesai-defteri
+        run: npm ci --no-audit --no-fund
       - name: Statik siteyi derle
         run: |
           node --version
-          node artifacts/mesai-defteri/scripts/build.mjs
+          node artifacts/mesai-defteri/scripts/build.mjs | tee /tmp/build.log
+          grep -q 'minify=esbuild' /tmp/build.log || { echo 'esbuild küçültmesi çalışmadı'; exit 1; }
           rm -f artifacts/mesai-defteri/dist/*.php
           test -f artifacts/mesai-defteri/dist/index.html && test -f artifacts/mesai-defteri/dist/version.json
       - uses: actions/configure-pages@v6
