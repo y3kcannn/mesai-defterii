@@ -7,6 +7,10 @@ function mesaiDefteri() {
   const isLeave = type => String(type || '').startsWith('izin-');
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const newId = (prefix, n) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 2 + n)}`;
+  const dailyOf = p => Number(p?.dailyHours) || 7.5; // günlük çalışma saati (varsayılan 7,5)
+  const teamOf = p => p.team === 'tunel' ? 'tunel' : 'yol';
+  const sumHours = parts => parts.reduce((s, x) => s + x.saat, 0);
+  const group = (map, key, e) => { const l = map.get(key); l ? l.push(e) : map.set(key, [e]); };
 
   // Örnek veri (ilk açılışta): içinde bulunulan ayın günlerine yazılır
   const sampleDate = new Date();
@@ -46,6 +50,8 @@ function mesaiDefteri() {
     try { const json = JSON.stringify(value); if (saved[key] === json) return; localStorage.setItem(key, json); saved[key] = json; }
     catch (error) { delete saved[key]; console.error('Cihaza kaydedilemedi:', error); }
   };
+  const getItem = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  const setItem = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
   const read = (key, fallback) => { try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback; } catch { return fallback; } };
   // Bozuk yerel kayıt (null, id'siz, tarihsiz) arayüzü kilitlemesin
   const validPeople = list => Array.isArray(list) ? list.filter(p => p && typeof p === 'object' && p.id) : [];
@@ -58,15 +64,14 @@ function mesaiDefteri() {
   const entryIndex = list => {
     const n = list.length, src = Alpine.raw(list);
     if (index && index.src === src && index.n === n) return index;
-    const add = (map, key, e) => { const l = map.get(key); l ? l.push(e) : map.set(key, [e]); };
-    const add2 = (map, k1, k2, e) => { let m = map.get(k1); if (!m) map.set(k1, m = new Map()); add(m, k2, e); };
+    const add2 = (map, k1, k2, e) => { let m = map.get(k1); if (!m) map.set(k1, m = new Map()); group(m, k2, e); };
     const month = new Map(), cal = new Map(), paid = new Map(), leave = new Map(), annual = new Map();
     for (const e of src) {
       add2(month, e.paidMonth || e.date.slice(0, 7), e.personId, e); // ödendiği ay (bordro)
       if (!e.date.endsWith('-00')) add2(cal, e.date.slice(0, 7), e.personId, e); // takvimdeki ay
-      if (e.paidMonth) add(paid, e.paidMonth, e);
+      if (e.paidMonth) group(paid, e.paidMonth, e);
       if (isLeave(e.type)) { const s = leave.get(e.personId); s ? s.add(e.date) : leave.set(e.personId, new Set([e.date])); }
-      if (e.type === 'izin-yillik') add(annual, e.personId, e);
+      if (e.type === 'izin-yillik') group(annual, e.personId, e);
     }
     return index = {src, n, month, cal, paid, leave, annual};
   };
@@ -75,17 +80,27 @@ function mesaiDefteri() {
   const hoursFmt = new Intl.NumberFormat('tr-TR', {maximumFractionDigits:1});
   const moneyFmt = new Intl.NumberFormat('tr-TR', {style:'currency',currency:'TRY',maximumFractionDigits:2});
   const longDateFmt = new Intl.DateTimeFormat('tr-TR', {day:'numeric',month:'long',year:'numeric'});
+  const daysFmt = new Intl.NumberFormat('tr-TR', {minimumFractionDigits:2,maximumFractionDigits:2});
   const avatarCache = new Map(); // id|ad|boyut → SVG (her çizimde yeniden üretilmesin)
 
   // Reaktif olmayan geçici durum (Alpine proxy'sine girmesin)
   let syncing = null, syncAgain = false; // sync() çağrıları sıraya alınır; eski bir çekme yenisinin üstüne yazmasın
   let chartTimer = null, netRaf = 0, cropImg = null, pointers = null;
   const slid = new WeakSet(); // animationend dinleyicisi eklenmiş ay ızgaraları
+  // Getter önbelleği: anahtar değişmedikçe aynı sonuç döner. Anahtar sonucun okuduğu tüm reaktif girdileri içermeli:
+  // önbellekten dönülürken Alpine bağımlılıkları anahtar okunurken izlenir.
+  const memos = {};
+  const memo = (name, key, fn) => {
+    const m = memos[name];
+    if (m && m.key.length === key.length && m.key.every((k, i) => k === key[i])) return m.value;
+    const value = fn(); memos[name] = {key, value}; return value;
+  };
+  const kept = {}; // keep(): gizli sekmede son çizilen listeler
 
   return {
     today:new Date(), online:navigator.onLine, syncPending:0, syncError:null, monthNames, view:'ledger', people:[], entries:[], selectedId:null, chartPrev:null, photoId:null, crop:null, crew:'yol', lockOpen:false,
     pat:null, patFirst:'', patMsg:'', newPattern:'', theme:document.documentElement?.dataset.theme||'light', netShown:0, year:new Date().getFullYear(), month:new Date().getMonth(),
-    result:null, calcError:false, calcErrorMessage:'', calcRequest:0, modal:'', editingEntry:null, editingPerson:null,
+    result:null, calcError:false, calcErrorMessage:'', modal:'', editingEntry:null, editingPerson:null,
     entryForm:{day:1,ym:'',carry:false,mode:'work',type:'normal',hours:2,hoursText:'2'}, hourPresets:[0.5,1,1.5,2,3,4],
     personForm:{name:'',role:'',netSalary:65000,dailyHours:7.5,restDay:0,cumulativeTaxBase:0,startDate:'',leaveCarry:0},
     toast:'', toastTimer:null, chartShow:{weekday:true,weekend:false,holiday:false,bayram:false,leave:false}, unlockedIds:[], flashKey:'', flashIds:[], flashTimer:null, removePin:false,
@@ -95,14 +110,13 @@ function mesaiDefteri() {
 
     // ── Başlatma ────────────────────────────────────────────────────────────
 
-    // Sekmeler arası kaydırma: panel parmağı izler; bırakınca yumuşakça kayarak çıkar, yeni sekme aynı yönden girer
     init() {
       // iOS Safari :active durumunu ancak sayfada bir dokunma dinleyicisi varsa uygular (basma hissi için)
       document.addEventListener('touchstart', () => {}, {passive: true});
       const savedPeople = read('mesai-defteri-people', null), savedEntries = read('mesai-defteri-entries', null);
       if (savedPeople === null) { this.people = demoPeople; this.entries = demoEntries; this.persist(); }
       else { this.people = validPeople(savedPeople); this.entries = validEntries(savedEntries); }
-      try { const c = localStorage.getItem('mesai-ekip'); if (c === 'tunel' || c === 'yol') this.crew = c; } catch {}
+      const c = getItem('mesai-ekip'); if (c === 'tunel' || c === 'yol') this.crew = c;
       this.selectedId = this.preferredId();
 
       bulut.reset(this.people, this.entries);
@@ -133,20 +147,19 @@ function mesaiDefteri() {
       window.addEventListener('resize', () => { if (this.view === 'chart') this.chartScroll(); });
 
       this.$watch('selectedId', id => {
-        try { if (id && this.chartPrev === null) localStorage.setItem('mesai-defteri-secili', id); } catch {}
+        if (id && this.chartPrev === null) setItem('mesai-defteri-secili', id);
         this.calculate();
       });
       this.$watch('sel', v => { if (!v) this.selTouch = false; });
-      this.$watch('view', () => { this.sel = null; });
       addEventListener('pointerup', () => { this.selecting = false; });
       addEventListener('keydown', e => {
         if (this.view !== 'chart' || !this.sel || this.modal) return;
         if (e.key === 'Escape') { this.sel = null; return; }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && !String(getSelection()).trim()) { e.preventDefault(); this.copySel(); }
       });
-      this.$watch('month', () => { this.sel = null;  this.calculate(); if (this.view === 'chart') this.chartScroll(); });
+      this.$watch('month', () => { this.sel = null; this.calculate(); if (this.view === 'chart') this.chartScroll(); });
       this.$watch('year', () => this.calculate());
-      this.$watch('view', v => { if (v === 'chart') this.chartScroll(); });
+      this.$watch('view', v => { this.sel = null; if (v === 'chart') this.chartScroll(); });
       this.netShown = this.netSlip?.net || 0;
       this.$watch('netSlip', s => this.tweenNet(s?.net || 0));
       this.calculate();
@@ -155,9 +168,7 @@ function mesaiDefteri() {
 
     // Bu cihazda en son seçilen kişi (her telefon kendi kişisini hatırlar)
     preferredId() {
-      let id = null;
-      try { id = localStorage.getItem('mesai-defteri-secili'); } catch {}
-      const list = this.crewPeople;
+      const id = getItem('mesai-defteri-secili'), list = this.crewPeople;
       return list.some(p => p.id === id) ? id : (list[0]?.id || null);
     },
 
@@ -173,6 +184,7 @@ function mesaiDefteri() {
     },
     moneyInput(v) { const n = Number(v); return Number.isFinite(n) && n ? n.toLocaleString('tr-TR', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}) : ''; },
     formatHours(value) { return hoursFmt.format(Number(value || 0)); },
+    fmtDays(value) { return daysFmt.format(value); }, // gün sayısı, iki ondalık (ör. 1,33)
     money(value) { if (value === null || value === undefined || !Number.isFinite(Number(value))) return '—'; return moneyFmt.format(Number(value)); },
     firstName(name) { return (name || '').trim().split(/\s+/)[0] || ''; },
 
@@ -181,12 +193,12 @@ function mesaiDefteri() {
     // Ekip: Yol (açık saha) ya da Tünel; seçilen ekibin dışındakiler hiçbir listede görünmez
     crews: [{id: 'yol', label: 'Yol ekibi', icon: 'i-road'}, {id: 'tunel', label: 'Tünel ekibi', icon: 'i-tunnel'}],
     get crewInfo() { return this.crews.find(c => c.id === this.crew) || this.crews[0]; },
-    crewCount(id) { return this.people.filter(p => (p.team === 'tunel' ? 'tunel' : 'yol') === id).length; },
-    get crewPeople() { return this.people.filter(p => (p.team === 'tunel' ? 'tunel' : 'yol') === this.crew); },
+    crewCount(id) { return this.people.filter(p => teamOf(p) === id).length; },
+    get crewPeople() { return this.people.filter(p => teamOf(p) === this.crew); },
     setCrew(id) {
       if (id === this.crew) return;
       this.crew = id;
-      try { localStorage.setItem('mesai-ekip', id); } catch {}
+      setItem('mesai-ekip', id);
       if (!this.crewPeople.some(p => p.id === this.selectedId)) this.selectedId = this.crewPeople[0]?.id || null;
       this.calculate();
     },
@@ -262,7 +274,6 @@ function mesaiDefteri() {
     get monthName() { return monthNames[this.month]; },
     get monthDays() { return new Date(this.year, this.month + 1, 0).getDate(); },
     get monthKey() { return `${this.year}-${pad2(this.month + 1)}`; },
-    isLeave(type) { return isLeave(type); },
     leaveLabel(type) { return this.leaveTypes.find(t => t.value === type)?.label || 'İzin'; },
     // Seçili kişinin bu ayın bordrosuna giren kayıtları: eksik mesai (paidMonth) kendi tarihinin değil ödendiği ayın hesabına girer.
     // Dönen dizi dizinle paylaşılır: değiştirmeyin.
@@ -299,16 +310,19 @@ function mesaiDefteri() {
     // Bordrodaki gibi döküm: hafta içi / hafta sonu (kişinin hafta tatili) / resmî tatil / bayram / eksik mesai
     get breakdown() {
       const p = this.activePerson; if (!p) return [];
-      const daily = Number(p.dailyHours) || 7.5, rest = p.restDay ?? 0, izinler = this.leaveSet(p.id);
+      return memo('breakdown', [p, p.id, p.dailyHours, p.restDay, entryIndex(this.entries), this.year, this.month], () => this.buildBreakdown(p));
+    },
+    buildBreakdown(p) {
+      const daily = dailyOf(p);
       const rows = [['weekday','Hafta içi','normal'],['weekend','Hafta tatili','rest'],['holiday','Resmî tatil','holiday'],['bayram','Bayram','bayram'],['overflow','7,5 saati aşan (tatil)','normal']]
         .map(([key, label, cls]) => ({key, label, cls, hours: 0}));
       const byKey = Object.fromEntries(rows.map(r => [r.key, r]));
       const ROW = {'hafta-ici':'weekday','hafta-tatili':'weekend','resmi-tatil':'holiday','bayram':'bayram','tatil-asim':'overflow'};
       let carry = 0;
       for (const e of this.workEntries) {
-        const parts = hesapla.parcala(e, {gunluk: daily, haftaTatili: rest, izinler});
+        const parts = this.parts(e, p);
         // Önceki aydan devredenler ayrı satırda; eski tip (-00) saatler bölünmeden
-        if (e.paidMonth) { carry += e.date.endsWith('-00') ? Number(e.hours) || 0 : parts.reduce((s, x) => s + x.saat, 0); continue; }
+        if (e.paidMonth) { carry += e.date.endsWith('-00') ? Number(e.hours) || 0 : sumHours(parts); continue; }
         for (const x of parts) byKey[ROW[x.satir]].hours += x.saat;
       }
       if (carry) rows.push({key: 'carry', label: 'Önceki aydan', cls: 'normal', hours: carry});
@@ -326,22 +340,20 @@ function mesaiDefteri() {
     leaveSet(pid) { return entryIndex(this.entries).leave.get(pid) || new Set(); },
     // Hafta tatilinde çalışılan gün, haftada izin varsa normal iş günü sayılır (ilk 7,5 saat ödenmez)
     restLost(e, p) { return !!p && e.type === 'normal' && !e.paidMonth && hesapla.izinliHafta(e.date, this.leaveSet(p.id)); },
+    // Kaydın bordro satırlarına bölünmesi (hafta içi / hafta tatili / resmî tatil / bayram / aşan)
+    parts(e, p) { return hesapla.parcala(e, {gunluk: dailyOf(p), haftaTatili: p.restDay ?? 0, izinler: this.leaveSet(p.id)}); },
     // Hesaba esas saat: hafta tatilinde çalışılan gün en az günlük saat (7,5) sayılır
-    paidHours(e, p) {
-      if (!p || isLeave(e.type)) return Number(e.hours) || 0;
-      return hesapla.parcala(e, {gunluk: Number(p.dailyHours) || 7.5, haftaTatili: p.restDay ?? 0, izinler: this.leaveSet(p.id)}).reduce((s, x) => s + x.saat, 0);
-    },
+    paidHours(e, p) { return !p || isLeave(e.type) ? Number(e.hours) || 0 : sumHours(this.parts(e, p)); },
 
-    async calculate() {
+    calculate() {
       const person = this.activePerson;
       if (!person) { this.result = null; this.calcError = false; return; }
-      const request = ++this.calcRequest;
       this.calcError = false; this.calcErrorMessage = '';
       const entries = this.workEntries.map(e => ({date: e.date, type: e.type, hours: e.hours, paidMonth: e.paidMonth}));
-      const payload = {netSalary: Number(person.netSalary) || 0, dailyHours: Number(person.dailyHours) || 7.5, restDay: person.restDay ?? 0, entries, leaveDates: [...this.leaveSet(person.id)]};
-      try { const data = hesapla(payload); if (request === this.calcRequest) this.result = data; }
+      const payload = {netSalary: Number(person.netSalary) || 0, dailyHours: dailyOf(person), restDay: person.restDay ?? 0, entries, leaveDates: [...this.leaveSet(person.id)]};
+      try { this.result = hesapla(payload); }
       catch (error) {
-        if (request === this.calcRequest) { this.result = null; this.calcError = true; this.calcErrorMessage = error instanceof Error ? error.message : 'Hesaplanamadı'; }
+        this.result = null; this.calcError = true; this.calcErrorMessage = error instanceof Error ? error.message : 'Hesaplanamadı';
         console.error('Hesaplama hatası:', error);
       }
     },
@@ -354,6 +366,9 @@ function mesaiDefteri() {
     leaveDayCounts(e, p) { return parseDate(e.date).getDay() !== (p.restDay ?? 0) && !holidayOf(e.date); },
     get leaveBalance() {
       const p = this.activePerson; if (!p) return null;
+      return memo('leave', [p, p.id, p.startDate, p.leaveCarry, p.restDay, this.today, entryIndex(this.entries)], () => this.buildLeaveBalance(p));
+    },
+    buildLeaveBalance(p) {
       const sd = String(p.startDate || '');
       if (!/^\d{4}-\d{2}-\d{2}$/.test(sd)) return {noStart: true};
       const [sy, sm, sdd] = sd.split('-').map(Number), start = new Date(sy, sm - 1, sdd), now = this.today;
@@ -384,7 +399,8 @@ function mesaiDefteri() {
       return ds;
     },
     get chartLegacy() { return (entryIndex(this.entries).paid.get(this.monthKey) || []).some(e => e.date.endsWith('-00')); },
-    get chartDays() {
+    get chartDays() { return memo('chartDays', [this.year, this.month, this.today, entryIndex(this.entries)], () => this.buildChartDays()); },
+    buildChartDays() {
       const wd = ['Pz','Pt','Sa','Ça','Pe','Cu','Ct'], mo = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
       const today = this.chartTodayDay, lead = this.chartLead;
       const pre = lead.map((k, i) => {
@@ -397,6 +413,11 @@ function mesaiDefteri() {
       }));
     },
     get chartRows() {
+      const s = this.chartShow, key = [this.year, this.month, this.today, entryIndex(this.entries), this.flashKey, this.flashIds, s.weekday, s.weekend, s.holiday, s.bayram, s.leave];
+      for (const p of this.crewPeople) key.push(p, p.id, p.name, p.photo, p.restDay, p.dailyHours);
+      return memo('chartRows', key, () => this.buildChartRows());
+    },
+    buildChartRows() {
       const short = {'izin-yillik':'Y','izin-haftalik':'HI','izin-ucretsiz':'Ü','izin-rapor':'R','izin-mazeret':'M'};
       // Getter'lar her erişimde yeniden hesaplanır: döngü dışında bir kez okunur
       const mk = this.monthKey, today = this.chartTodayDay, show = this.chartShow, cols = this.chartDays, flashKey = this.flashKey, flashIds = this.flashIds;
@@ -404,14 +425,14 @@ function mesaiDefteri() {
       // Sütun tarihlerinin haftanın günü bir kez hesaplanır
       const colDay = cols.map(col => parseDate(col.key).getDay());
       return this.crewPeople.map(p => {
-        const rest = p.restDay ?? 0, daily = Number(p.dailyHours) || 7.5, flashOn = flashIds.includes(p.id);
+        const rest = p.restDay ?? 0, flashOn = flashIds.includes(p.id);
         const own = byPerson.get(p.id) || [], byDate = new Map();
         let carry = 0, total = 0;
         for (const e of own) {
           // Eski tip devreden saatler (tarih -00) ayrı sütunda; bu aya ait günün kendi kaydı gün hücresinde
           if (e.paidMonth && e.date.endsWith('-00')) { if (!isLeave(e.type)) carry += this.paidHours(e, p); continue; }
           if (e.paidMonth && e.date.slice(0, 7) === mk) continue;
-          const l = byDate.get(e.date); l ? l.push(e) : byDate.set(e.date, [e]);
+          group(byDate, e.date, e);
         }
         // Filtre kategorisi: hafta içi / hafta tatili / resmî tatil / bayram
         const cat = e => {
@@ -424,9 +445,8 @@ function mesaiDefteri() {
         // Filtrede hangisi açıksa yalnız o parça görünür ve toplanır.
         const isRestWork = e => e.type === 'normal' && !e.paidMonth && parseDate(e.date).getDay() === rest && !this.restLost(e, p);
         const restParts = e => {
-          const parts = hesapla.parcala(e, {gunluk: daily, haftaTatili: rest, izinler: this.leaveSet(p.id)});
-          const ht = parts.filter(x => x.satir === 'hafta-tatili').reduce((s, x) => s + x.saat, 0);
-          return {weekend: ht, weekday: parts.reduce((s, x) => s + x.saat, 0) - ht};
+          const parts = this.parts(e, p), ht = sumHours(parts.filter(x => x.satir === 'hafta-tatili'));
+          return {weekend: ht, weekday: sumHours(parts) - ht};
         };
         const shownHours = e => {
           if (isRestWork(e)) { const r = restParts(e); return (show.weekend ? r.weekend : 0) + (show.weekday ? r.weekday : 0); }
@@ -469,23 +489,27 @@ function mesaiDefteri() {
 
     cellText(c) {
       if (!c.restWork) return this.formatHours(c.hours);
-      const d = Number(this.activePerson?.dailyHours) || 7.5, x = Math.round((c.hours - d) * 100) / 100;
+      const x = Math.round((c.hours - this.restHours) * 100) / 100;
       return x > 0 ? 'HT +' + this.formatHours(x) : 'HT';
     },
     get calendarCells() {
+      const p = this.activePerson;
+      return memo('calendar', [p, p?.id, p?.restDay, p?.dailyHours, this.selectedId, this.year, this.month, this.today, entryIndex(this.entries), this.flashKey, this.flashIds], () => this.buildCalendarCells());
+    },
+    buildCalendarCells() {
       const p = this.activePerson, sel = this.selectedId, mk = this.monthKey;
       const first = new Date(this.year, this.month, 1), start = (first.getDay() + 6) % 7, days = this.monthDays, prevDays = new Date(this.year, this.month, 0).getDate();
       const count = Math.ceil((start + days) / 7) * 7, rest = p?.restDay ?? 0, todayDay = this.chartTodayDay;
       const flashOn = this.flashIds.includes(sel), flashKey = this.flashKey;
       // Ayın kayıtları güne göre bir kez gruplanır (her hücrede tüm kayıtları taramak yerine)
       const byDate = new Map();
-      for (const e of this.calendarEntries) { const l = byDate.get(e.date); l ? l.push(e) : byDate.set(e.date, [e]); }
+      for (const e of this.calendarEntries) group(byDate, e.date, e);
       // Önceki aydan bu aya devredilenler, takvimin baştaki önceki ay günlerinde gösterilir
       const inbound = new Map();
       if (p) for (const e of entryIndex(this.entries).paid.get(mk) || []) {
-        if (e.personId === sel && !e.date.endsWith('-00') && e.date.slice(0, 7) < mk && !isLeave(e.type)) { const l = inbound.get(e.date); l ? l.push(e) : inbound.set(e.date, [e]); }
+        if (e.personId === sel && !e.date.endsWith('-00') && e.date.slice(0, 7) < mk && !isLeave(e.type)) group(inbound, e.date, e);
       }
-      const sumHours = list => list.reduce((s, e) => s + this.paidHours(e, p), 0);
+      const paidSum = list => list.reduce((s, e) => s + this.paidHours(e, p), 0);
       return Array.from({length: count}, (_, i) => {
         const day = i - start + 1, current = day > 0 && day <= days, actualDay = day < 1 ? prevDays + day : day > days ? day - days : day;
         const dt = new Date(this.year, this.month, day), dk = current ? this.dateKey(day) : '', dIso = iso(dt);
@@ -496,11 +520,11 @@ function mesaiDefteri() {
         const holiday = holidayOf(dIso), inb = !current && day < 1 ? inbound.get(dIso) || [] : [];
         const isRest = dt.getDay() === rest;
         return {
-          key, inbound: inb[0] || null, inboundText: inb.length ? this.formatHours(sumHours(inb)) : '',
+          key, inbound: inb[0] || null, inboundText: inb.length ? this.formatHours(paidSum(inb)) : '',
           day: current ? day : actualDay, current, weekend: isRest,
           special: holiday?.[0] || '', specialName: holiday?.[1] || '',
           today: current && day === todayDay, flash: current && flashKey === dk && flashOn,
-          entryCount: entries.length, hours: sumHours(entries), moved: entries.some(e => e.paidMonth),
+          entryCount: entries.length, hours: paidSum(entries), moved: entries.some(e => e.paidMonth),
           restWork: current && isRest && entries.some(e => e.type === 'normal' && !this.restLost(e, p)),
           hasHoliday: entries.some(e => e.type === 'holiday'), hasBayram: entries.some(e => e.type === 'bayram'),
           leave: leave?.type || '', leaveShort: leave ? this.leaveTypes.find(t => t.value === leave.type)?.short : '',
@@ -520,10 +544,7 @@ function mesaiDefteri() {
     openMulti() {
       if (!this.crewPeople.length) return;
       const now = new Date(), day = now.getFullYear() === this.year && now.getMonth() === this.month ? now.getDate() : 1;
-      this.editingEntry = null;
-      this.entryForm = {day, ym: this.monthKey, carry: false, mode: 'work', multi: true, people: this.selectedId ? [this.selectedId] : [], type: this.defaultType(this.dateKey(day)), hours: 0, hoursText: ''};
-      this.setHours(2);
-      this.modal = 'entry';
+      this.newEntry({day, ym: this.monthKey, carry: false, mode: 'work', multi: true, people: this.selectedId ? [this.selectedId] : [], type: this.defaultType(this.dateKey(day))}, 2);
     },
     toggleMultiPerson(id) { const list = this.entryForm.people; this.entryForm.people = list.includes(id) ? list.filter(x => x !== id) : [...list, id]; },
     // Geçmiş aydan mesai: geçmiş aylardan gün seçilir; kayıt kendi gününde görünür, açık olan ayın bordrosunda ödenir
@@ -533,19 +554,20 @@ function mesaiDefteri() {
     },
     openCarry() {
       if (!this.activePerson) return;
-      this.editingEntry = null;
       const ym = this.pastMonths[0], [y, m] = ym.split('-').map(Number), last = new Date(y, m, 0).getDate();
-      this.entryForm = {day: last, ym, carry: false, past: true, payMonth: this.monthKey, moved: true, mode: 'work', type: 'normal', hours: 0, hoursText: '', restWorked: false};
-      this.setHours(this.restMode ? 0 : 2);
-      this.modal = 'entry';
+      this.newEntry({day: last, ym, carry: false, past: true, payMonth: this.monthKey, moved: true, mode: 'work', type: 'normal', restWorked: false});
     },
     openEntry(day) {
       if (!this.activePerson) return;
       const existing = this.calendarEntries.find(entry => entry.date === this.dateKey(day));
       if (existing) { this.editEntry(existing); return; }
+      this.newEntry({day, ym: this.monthKey, carry: false, mode: 'work', type: this.defaultType(this.dateKey(day)), restWorked: false, moved: false});
+    },
+    // Yeni kayıt penceresi; özel günde (restMode) varsayılan ek saat 0
+    newEntry(form, hours) {
       this.editingEntry = null;
-      this.entryForm = {day, ym: this.monthKey, carry: false, mode: 'work', type: this.defaultType(this.dateKey(day)), hours: 0, hoursText: '', restWorked: false, moved: false};
-      this.setHours(this.restMode ? 0 : 2);
+      this.entryForm = {...form, hours: 0, hoursText: ''};
+      this.setHours(hours ?? (this.restMode ? 0 : 2));
       this.modal = 'entry';
     },
     editEntry(entry) {
@@ -565,7 +587,7 @@ function mesaiDefteri() {
     },
     setHours(h) { this.entryForm.hours = h; this.entryForm.hoursText = String(h).replace('.', ','); },
     parseHours() { this.entryForm.hours = Number(String(this.entryForm.hoursText).replace(',', '.')) || 0; },
-    get restHours() { return Number(this.activePerson?.dailyHours) || 7.5; },
+    get restHours() { return dailyOf(this.activePerson); },
     get isRestDay() { return !this.entryForm.carry && this.formDate(Number(this.entryForm.day)).getDay() === (this.activePerson?.restDay ?? 0); },
     // Özel gün (hafta tatili, resmî tatil, bayram): çalışıldı işaretlenirse 1 gün (7,5 saat) o günün katsayısıyla yazılır,
     // girilen saat bunun üstüne ek fazla mesaidir
@@ -637,7 +659,7 @@ function mesaiDefteri() {
         const p = this.people.find(x => x.id === personId);
         if (this.entries.some(e => e.personId === personId && e.date === date)) { skipped.push(p?.name); continue; }
         // Kişinin hafta tatiline denk gelen normal mesai: günlük saat eklenir
-        const daily = Number(p?.dailyHours) || 7.5, restDay = !leave && f.type === 'normal' && weekDay === (p?.restDay ?? 0);
+        const daily = dailyOf(p), restDay = !leave && f.type === 'normal' && weekDay === (p?.restDay ?? 0);
         this.entries.push({id: newId('m', 5), personId, date, type: f.type, hours: Math.round((restDay ? daily + hours : hours) * 100) / 100});
         added++;
       }
@@ -666,7 +688,7 @@ function mesaiDefteri() {
       if (!name) return;
       if (this.patFirst && !this.newPattern) { this.notify('Deseni onaylamak için tekrar çizin'); return; }
       const locked = !!editing && this.isLocked(editing);
-      const record = {id: editing?.id || newId('p', 4), name, role: String(pf.role || '').trim(), team: pf.team === 'tunel' ? 'tunel' : 'yol', netSalary: Number(pf.netSalary) || 65000, dailyHours: Number(pf.dailyHours) || 7.5,
+      const record = {id: editing?.id || newId('p', 4), name, role: String(pf.role || '').trim(), team: teamOf(pf), netSalary: Number(pf.netSalary) || 65000, dailyHours: Number(pf.dailyHours) || 7.5,
         restDay: Number(pf.restDay) || 0, cumulativeTaxBase: Number(pf.cumulativeTaxBase) || 0, startDate: String(pf.startDate || ''), leaveCarry: Number(pf.leaveCarry) || 0, example: false,
         ...(pf.photo !== undefined && {photo: pf.photo || ''})};
       // Kilitliyken maaş alanları değiştirilemez
@@ -792,7 +814,7 @@ function mesaiDefteri() {
     },
     cropUp(e) { pointers?.delete(e.pointerId); },
     cropWheel(e) { const r = e.currentTarget.getBoundingClientRect(); this.setCropZoom(this.crop.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX - r.left, e.clientY - r.top); },
-    cropCancel() { URL.revokeObjectURL(this.crop?.src); const back = this.crop?.back; this.crop = null; pointers = null; cropImg = null; this.modal = back || ''; },
+    cropCancel() { const back = this.crop?.back; URL.revokeObjectURL(this.crop?.src); this.crop = null; pointers = null; cropImg = null; this.modal = back || ''; return back; },
     cropSave() {
       const c = this.crop, s = this.cropScale(), V = this.cropBox(), cv = document.createElement('canvas');
       cv.width = cv.height = 480;
@@ -801,8 +823,7 @@ function mesaiDefteri() {
       g.drawImage(cropImg, -c.x / s, -c.y / s, V / s, V / s, 0, 0, 480, 480);
       let q = .85, d = cv.toDataURL('image/jpeg', q);
       while (d.length > 100000 && q > .4) { q -= .1; d = cv.toDataURL('image/jpeg', q); }
-      const back = c.back;
-      URL.revokeObjectURL(c.src); this.crop = null; pointers = null; cropImg = null; this.modal = back || '';
+      const back = this.cropCancel(); // kırpma kapanır, önceki pencereye dönülür
       if (back === 'photo' && this.photoId) this.setPersonPhoto(this.photoId, d);
       else this.personForm = {...this.personForm, photo: d};
     },
@@ -822,7 +843,7 @@ function mesaiDefteri() {
       }
       const apply = () => {
         this.theme = t; r.dataset.theme = t;
-        try { localStorage.setItem('mesai-tema', t); } catch {}
+        setItem('mesai-tema', t);
         document.querySelector('meta[name=theme-color]')?.setAttribute('content', {light: '#ece5d3', dark: '#1d1b17'}[t]);
         document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]')?.setAttribute('content', t === 'light' ? 'default' : 'black-translucent');
       };
@@ -861,15 +882,11 @@ function mesaiDefteri() {
     },
     // Tablodan hücreye dokununca o kişinin o günü açılır; kapanınca seçili kişi geri döner
     chartCell(id, c) {
-      if (c.lead) {
-        const e = this.entries.find(x => x.personId === id && x.date === c.key && x.paidMonth === this.monthKey);
-        if (!e) return;
-        if (this.chartPrev === null) this.chartPrev = this.selectedId || '';
-        this.selectedId = id; this.editEntry(e);
-        return;
-      }
+      const e = c.lead && this.entries.find(x => x.personId === id && x.date === c.key && x.paidMonth === this.monthKey);
+      if (c.lead && !e) return;
       if (this.chartPrev === null) this.chartPrev = this.selectedId || '';
-      this.selectedId = id; this.openEntry(c.day);
+      this.selectedId = id;
+      if (e) this.editEntry(e); else this.openEntry(c.day);
     },
     // Gün sütunları görünen alana tam sığacak genişlikte; yarım sütun kalmaz (64 ad + 77 önceki ay + 68 toplam sütunu)
     chartFit() {
@@ -878,14 +895,14 @@ function mesaiDefteri() {
       const w = g.clientWidth - 64 - (this.chartLegacy ? 77 : 0) - 68 - 2, n = Math.max(1, Math.min(this.chartDays.length, Math.floor((w + 1) / 41)));
       t.style.setProperty('--col', ((w - (n - 1)) / n).toFixed(2) + 'px');
     },
-    // Bugünün sütunu görünür alanın ortasına kaydırılır
     // ── Tabloda Excel gibi alan seçimi ──
     // Fare: sürükle ya da Shift+tıkla; gün başlığı tüm sütunu seçer. Dokunmatik: basılı tut, sonra uç hücreye dokun.
     // Ctrl/Cmd+C ya da Kopyala: seçili dikdörtgen sekme/satır ayrımlı (Excel'e yapıştırılır) panoya alınır.
     sel: null, selecting: false, selDragged: false, selSkip: false, selTouch: false, selStart: null, lpTimer: null,
     get selBox() { const s = this.sel; return s && {r0: Math.min(s.ar, s.fr), r1: Math.max(s.ar, s.fr), c0: Math.min(s.ac, s.fc), c1: Math.max(s.ac, s.fc)}; },
     get selCount() { const b = this.selBox; return b ? (b.r1 - b.r0 + 1) * (b.c1 - b.c0 + 1) : 0; },
-    inSel(ri, ci) { const b = this.selBox; return !!b && ri >= b.r0 && ri <= b.r1 && ci >= b.c0 && ci <= b.c1; },
+    // Her hücrede çağrılır: selBox nesnesi kurulmadan doğrudan karşılaştırılır
+    inSel(ri, ci) { const s = this.sel; return !!s && (ri - s.ar) * (ri - s.fr) <= 0 && (ci - s.ac) * (ci - s.fc) <= 0; },
     selDown(e, ri, ci) {
       if (e.button > 0) return;
       if (e.pointerType === 'mouse') {
@@ -909,24 +926,40 @@ function mesaiDefteri() {
       if (this.selTouch && this.sel) { this.sel.fr = ri; this.sel.fc = ci; return; }
       this.sel = null; this.chartCell(r.id, c);
     },
+    // Hücre olayları satırda dinlenir (her hücreye ayrı dinleyici kurulmaz); hücrenin r/ri/c/ci değerleri x-for kapsamından okunur.
+    // Hücrenin alt öğesi yok: pointerover/out burada pointerenter/leave ile aynı anda tetiklenir.
+    cellEvent(e) {
+      const el = e.target.closest('.cg-cell'); if (!el) return;
+      const {r, ri, c, ci} = Alpine.$data(el);
+      switch (e.type) {
+        case 'pointerdown': return this.selDown(e, ri, ci);
+        case 'pointerover': return this.selOver(ri, ci);
+        case 'pointerout': return this.selCancel(true);
+        case 'pointercancel': return this.selCancel();
+        case 'contextmenu': if (this.sel) e.preventDefault(); return;
+        case 'click': return this.cellClick(e, r, ri, c, ci);
+      }
+    },
     selCol(ci, e) {
       const n = this.chartRows.length; if (!n) return;
       if (e.shiftKey && this.sel) Object.assign(this.sel, {ar: 0, fr: n - 1, fc: ci});
       else this.sel = {ar: 0, ac: ci, fr: n - 1, fc: ci};
     },
-    async copySel() {
+    copySel() {
       const b = this.selBox; if (!b) return;
-      const text = this.chartRows.slice(b.r0, b.r1 + 1).map(r => r.cells.slice(b.c0, b.c1 + 1).map(c => c.text).join('\t')).join('\n');
-      try { await navigator.clipboard.writeText(text); this.notify('Kopyalandı'); }
-      catch { this.notify('Kopyalanamadı'); }
+      return this.clip(this.chartRows.slice(b.r0, b.r1 + 1).map(r => r.cells.slice(b.c0, b.c1 + 1).map(c => c.text).join('\t')).join('\n'), 'Kopyalandı');
     },
     // Kişinin bu ayki satırı (1. günden son güne, sekmeyle ayrılmış) Excel'e yapıştırılacak biçimde kopyalanır.
     // Yalnız saatler alınır (izin harfleri ve önceki ay günleri hariç); Excel'de 1. gün hücresine yapıştırılır.
-    async copyRow(r) {
-      const text = r.cells.filter(c => !c.lead).map(c => /^[\d.,]+$/.test(c.text) ? c.text : '').join('\t');
-      try { await navigator.clipboard.writeText(text); this.notify(`${r.first} kopyalandı`); }
+    copyRow(r) { return this.clip(r.cells.filter(c => !c.lead).map(c => /^[\d.,]+$/.test(c.text) ? c.text : '').join('\t'), `${r.first} kopyalandı`); },
+    async clip(text, done) {
+      try { await navigator.clipboard.writeText(text); this.notify(done); }
       catch { this.notify('Kopyalanamadı'); }
     },
+    // Gizli sekmedeki ızgara (takvim/tablo) ay ya da kayıt değişince boşuna yeniden çizilmesin:
+    // sekme görünmezken son çizilen liste döner, sekme açılınca güncel liste hesaplanır
+    keep(view, key) { return this.view === view || !(key in kept) ? (kept[key] = this[key]) : kept[key]; },
+    // Bugünün sütunu görünür alanın ortasına kaydırılır
     chartScroll() {
       clearTimeout(chartTimer);
       chartTimer = setTimeout(() => {
@@ -959,7 +992,7 @@ function mesaiDefteri() {
         let first = false;
         try { first = !localStorage.getItem('mesai-defteri-bulut'); } catch {}
         if (!data.people.length && this.people.length && first) { bulut.reset([], []); bulut.track(this.people, this.entries); data = await bulut.pull(); }
-        try { localStorage.setItem('mesai-defteri-bulut', '1'); } catch {}
+        setItem('mesai-defteri-bulut', '1');
         // Çekme sürerken yapılmış (hatta gönderilmiş) yerel değişiklik varsa eski veriyle üstüne yazma; kuyruk boşalınca yeniden çekilir.
         // persist(): yerinde değiştirilmiş ama henüz kuyruğa girmemiş alanlar (ayarlar) da önce kuyruğa alınır.
         this.persist();
@@ -972,8 +1005,10 @@ function mesaiDefteri() {
       } catch (error) { console.error('Eşitleme hatası:', error); }
     },
 
-
     // ── Pencere ve bildirim ─────────────────────────────────────────────────
+
+    // Pencerelerin açılış/kapanış geçişi (index.html: x-bind="dialogFx")
+    dialogFx: {'x-transition:enter': 'dlg-in', 'x-transition:enter-start': 'dlg-from', 'x-transition:enter-end': 'dlg-to', 'x-transition:leave': 'dlg-out', 'x-transition:leave-start': 'dlg-to', 'x-transition:leave-end': 'dlg-from'},
 
     closeModal() {
       if (this.chartPrev !== null) { this.selectedId = this.chartPrev; this.chartPrev = null; }
