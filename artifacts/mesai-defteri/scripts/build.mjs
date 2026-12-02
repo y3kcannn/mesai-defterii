@@ -77,7 +77,7 @@ write('index.html', html);
 // /tablo: şef modu aynı sayfa; base ile varlıklar kökten yüklenir
 mkdirSync(join(dist, 'tablo'));
 // kendi ana ekran ikonu ve adı
-write('tablo/index.html', [[/<head[^>]*>/, m => m + '<base href="/">'], ['manifest.webmanifest', 'manifest-tablo.webmanifest'], ['icon.svg', 'tablo-icon.svg'],
+write('tablo/index.html', [[/<head[^>]*>/, m => m + '<base href="/">'], ['manifest.webmanifest', 'manifest-tablo.webmanifest'], ['favicon-32.png', 'tablo-favicon-32.png'],
   ['apple-touch-icon.png', 'tablo-apple-touch-icon.png'], ['apple-mobile-web-app-title content=Mesai', 'apple-mobile-web-app-title content=Tablo'], [/<title>[^<]*<\/title>/, '<title>Mesai Tablosu</title>']]
   .reduce((h, [a, b]) => { if (!(typeof a == 'string' ? h.includes(a) : a.test(h))) fail('tablo: bulunamadı ' + a); return h.replace(a, b); }, html));
 

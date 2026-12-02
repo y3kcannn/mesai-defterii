@@ -2,7 +2,7 @@
 // Derleme SHELL'in JS/CSS girdilerini index.html'deki ?v=<sürüm>'lü adreslerle değiştirir.
 const CACHE = 'mesai-defteri-shell-__APP_VERSION__';
 const BASE = new URL('./', location).pathname; // Netlify kökü veya GitHub Pages alt klasörü
-const SHELL = ['', 'app.css', 'supa.js', 'supabase-config.js', 'hesaplama.js', 'sync.js', 'app.js', 'alpine.min.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png', 'favicon-32.png'];
+const SHELL = ['', 'app.css', 'supa.js', 'supabase-config.js', 'hesaplama.js', 'sync.js', 'app.js', 'alpine.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'icon-maskable-512.png', 'favicon-32.png'];
 const on = (e, f) => addEventListener(e, f);
 
 // cache:'no-cache' = koşullu istek (ETag/304): yeni dosya gelir, sayfanın az önce indirdiği tekrar tam inmez.
