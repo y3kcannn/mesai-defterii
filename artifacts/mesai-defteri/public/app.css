@@ -706,11 +706,6 @@ h1{font-size:21px}
 .qa.leave-btn.over span{color:var(--hi)}
 @media (hover:hover) and (pointer:fine){.person-bar:hover,.qa:hover{border-color:var(--lx)}}
 .cal-hint{margin:2px 0 10px;font-size:15px;color:var(--so)}
-.cal-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:12px 0 4px;font-size:13px;color:var(--so)}
-.cal-legend span{display:flex;align-items:center;gap:6px}
-.cal-legend i{width:16px;height:16px;border:1px solid var(--l);flex-shrink:0}
-.cal-legend b{font:600 12px var(--mo);color:var(--vi)}
-.lg-work{background:var(--wb)}.lg-rest{background:var(--vb)}.lg-leave{background:var(--lt),var(--lb)}.lg-hol{background:var(--wh)}
 .day-number{font-size:15px}
 .day-total{font-size:17px;font-weight:600}
 .qa.leave-btn span{font:500 13px var(--sa);letter-spacing:0;color:var(--t)}
@@ -722,3 +717,5 @@ h1{font-size:21px}
 @media (hover:hover) and (pointer:fine){.menu-item:hover{border-color:var(--lx)}}
 .page-heading{position:relative;z-index:20}
 .menu-item.leave-btn span{font:inherit;letter-spacing:0;color:inherit}
+.month-name{min-width:104px;font:500 15px var(--sa);letter-spacing:0;text-transform:none}
+@media (pointer:coarse){.page-heading .month-controls :is(.icon-button,.month-current){min-width:44px;height:44px}}
