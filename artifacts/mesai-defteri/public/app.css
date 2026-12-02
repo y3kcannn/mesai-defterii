@@ -718,4 +718,7 @@ h1{font-size:21px}
 .page-heading{position:relative;z-index:20}
 .menu-item.leave-btn span{font:inherit;letter-spacing:0;color:inherit}
 .month-name{min-width:104px;font:500 15px var(--sa);letter-spacing:0;text-transform:none}
-@media (pointer:coarse){.page-heading .month-controls :is(.icon-button,.month-current){min-width:44px;height:44px}}
+@media (pointer:coarse){.page-heading .month-controls:not(.chart-ctl) :is(.icon-button,.month-current){min-width:44px;height:44px}}
+.page-heading:has(.month-controls) .month-controls{justify-content:flex-start}
+.month-controls .theme-btn{margin-left:auto}
+.breakdown-row.empty{display:none}
