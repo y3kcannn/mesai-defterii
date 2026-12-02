@@ -226,6 +226,12 @@ function mesaiDefteri() {
     get crewPeople() { return this.people.filter(p => teamOf(p) === this.crew).sort((a, b) => (a.shift || 0) - (b.shift || 0)); }, // vardiyasızlar üstte
     // Tablo: tünelde yalnız seçili vardiyadaki ekip
     // Tablo: tünel o haftanın vardiya sırasıyla (sabah, akşam, gece) bloklar halinde
+    // Tablo blokları: tünelde Sabah / Akşam / Gece ayrı tablolar, diğer ekipler tek tablo
+    get chartGroups() {
+      const rows = this.keep('chart', 'chartRows');
+      if (this.crew !== 'tunel') return [{key: this.crew, title: '', rows}];
+      return ['Sabah', 'Akşam', 'Gece'].map((title, k) => ({key: 'v' + k, title, rows: rows.filter(r => r.sx === k)})).filter(g => g.rows.length);
+    },
     get chartPeople() { const ix = p => p.shift ? vardiyaIdx(p.shift, this.today) + 1 : 0; return this.crew === 'tunel' ? [...this.crewPeople].sort((a, b) => ix(a) - ix(b)) : this.crewPeople; },
     setCrew(id) {
       if (id === this.crew) return;
@@ -403,9 +409,7 @@ function mesaiDefteri() {
     buildChartRows() {
       const mk = this.monthKey, today = this.chartTodayDay, show = this.chartShow, cols = this.chartDays, {flashKey, flashIds, formatHours: fh} = this;
       const byPerson = entryIndex(this.entries).month.get(mk) || new Map(), colDay = cols.map(c => toDate(c.key).getDay());
-      let lastShift = 0;
-      return this.chartPeople.map(p => {
-        const head = p.shift && p.shift !== lastShift ? vardiyaOf(p.shift, this.today) : ''; lastShift = p.shift || 0;
+      return this.chartPeople.map((p, i) => {
         const rest = restOf(p), own = byPerson.get(p.id) || [], byDate = new Map(), isRest = e => toDate(e.date).getDay() === rest, flashOn = flashIds.includes(p.id);
         let carry = 0, total = 0;
         for (const e of own) {
@@ -442,7 +446,7 @@ function mesaiDefteri() {
           }
           return {key: col.key, day: d, lead: !!col.lead, cls: cls.join(' '), text};
         });
-        return {id: p.id, head, name: p.name, first: this.firstName(p.name), av: avatar(p), cells, carry: carry ? fh(carry) : '', total: total ? fh(total) : '—'};
+        return {id: p.id, i, sx: p.shift ? vardiyaIdx(p.shift, this.today) : -1, name: p.name, first: this.firstName(p.name), av: avatar(p), cells, carry: carry ? fh(carry) : '', total: total ? fh(total) : '—'};
       });
     },
 
