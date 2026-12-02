@@ -720,3 +720,5 @@ h1{font-size:21px}
 .menu-item:active{transform:scale(.98)}
 .menu-item.leave-btn.over span{color:var(--hi)}
 @media (hover:hover) and (pointer:fine){.menu-item:hover{border-color:var(--lx)}}
+.page-heading{position:relative;z-index:20}
+.menu-item.leave-btn span{font:inherit;letter-spacing:0;color:inherit}
