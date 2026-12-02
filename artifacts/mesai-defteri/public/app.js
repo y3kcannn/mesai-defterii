@@ -8,7 +8,8 @@ addEventListener('alpine:init', () => Alpine.directive('i', (el, {expression: x}
 
 // Tünel vardiyaları haftalık döner (pazartesi): sabah → akşam → gece. 30.11.2026 haftası: 1. ekip sabah, 2. gece, 3. akşam
 const VARDIYA = ['Sabah 08–16', 'Akşam 16–24', 'Gece 24–08'], VARDIYA_BAZ = {1: 0, 2: 2, 3: 1},
-  vardiyaOf = (ekip, d) => { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7), w = Math.round((m - new Date(2026, 10, 30)) / 6048e5); return VARDIYA[((VARDIYA_BAZ[ekip] + w) % 3 + 3) % 3]; };
+  vardiyaIdx = (ekip, d) => { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7), w = Math.round((m - new Date(2026, 10, 30)) / 6048e5); return ((VARDIYA_BAZ[ekip] + w) % 3 + 3) % 3; },
+  vardiyaOf = (ekip, d) => VARDIYA[vardiyaIdx(ekip, d)];
 const AYLAR = 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split(' ');
 const p2 = n => String(n).padStart(2, '0'),
   ymOf = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}`,
@@ -117,7 +118,7 @@ function mesaiDefteri() {
   };
 
   return {
-    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
+    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', chartShift: '', view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
     pat: null, patFirst: '', patMsg: '', newPattern: '', theme: document.documentElement?.dataset.theme || 'light', netShown: 0, year: new Date().getFullYear(), month: new Date().getMonth(),
     result: null, calcError: false, calcErrorMessage: '', modal: '', editingEntry: null, editingPerson: null,
     entryForm: {day: 1, ym: '', carry: false, mode: 'work', type: 'normal', hours: 2, hoursText: '2'}, hourPresets: [.5, 1, 1.5, 2, 3, 4],
@@ -222,7 +223,7 @@ function mesaiDefteri() {
     get crewInfo() { return this.crews.find(c => c.id === this.crew) || this.crews[0]; },
     crewCount(id) { return this.people.filter(p => teamOf(p) === id).length; },
     shiftName(v) { return v + '. ekip · ' + vardiyaOf(v, this.today); },
-    get crewPeople() { return this.people.filter(p => teamOf(p) === this.crew).sort((a, b) => (a.shift || 0) - (b.shift || 0)); }, // vardiyasızlar (topoğraf) üstte
+    get crewPeople() { const v = this.crew === 'tunel' && this.chartShift !== '' ? +this.chartShift : -1; return this.people.filter(p => teamOf(p) === this.crew && (v < 0 || p.shift && vardiyaIdx(p.shift, this.today) === v)).sort((a, b) => (a.shift || 0) - (b.shift || 0)); }, // vardiyasızlar (topoğraf) üstte
     setCrew(id) {
       if (id === this.crew) return;
       setItem('mesai-ekip', this.crew = id);
