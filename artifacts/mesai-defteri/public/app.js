@@ -603,7 +603,7 @@ function mesaiDefteri() {
       const pf = this.personForm, ed = this.editingPerson, name = String(pf.name || '').trim(), locked = this.formLocked;
       if (!name) return;
       if (this.patFirst && !this.newPattern) return this.notify('Deseni onaylamak için tekrar çizin');
-      const rec = {id: ed?.id || uid('p', 4), name, role: String(pf.role || '').trim(), team: teamOf(pf), netSalary: Number(pf.netSalary) || 65000, dailyHours: Number(pf.dailyHours) || 7.5,
+      const rec = {id: ed?.id || uid('p', 4), name, role: String(pf.role || '').trim(), team: teamOf(pf), netSalary: Number(pf.netSalary) >= 0 ? Number(pf.netSalary) : 65000, dailyHours: Number(pf.dailyHours) || 7.5,
         restDay: Number(pf.restDay) || 0, cumulativeTaxBase: Number(pf.cumulativeTaxBase) || 0, startDate: String(pf.startDate || ''), leaveCarry: Number(pf.leaveCarry) || 0, example: false,
         ...(teamOf(pf) === 'tunel' && [1, 2, 3].includes(+pf.shift) && {shift: +pf.shift}), ...(pf.photo !== undefined && {photo: pf.photo || ''})};
       if (locked) { rec.netSalary = ed.netSalary; rec.cumulativeTaxBase = ed.cumulativeTaxBase; } // kilitliyken maaş değişmez
