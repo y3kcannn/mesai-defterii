@@ -722,3 +722,12 @@ h1{font-size:21px}
 .page-heading:has(.month-controls) .month-controls{justify-content:flex-start}
 .month-controls .theme-btn{margin-left:auto}
 .breakdown-row.empty{display:none}
+/* Pencereler: okunur rakam ve etiketler (yaşlı kullanıcı, unslop) */
+.dialog :is(.button-primary,.btn,.mode-switch button,.input-unit,.date-field .date-month-select,.date-field .date-month){letter-spacing:0;text-transform:none;font-family:var(--sa)}
+.dialog :is(.button-primary,.btn,.mode-switch button){font-size:15px;font-weight:500}
+.dialog :is(.hour-chip,.date-field select,.form-input,.leave-big b,.leave-row b){font-family:var(--sa);font-variant-numeric:tabular-nums;letter-spacing:0}
+.dialog .hour-chip{font-size:16px}
+.dialog .leave-big b{font-size:32px;font-weight:600}
+.dialog .multi-person>span:nth-child(2){white-space:normal;line-height:1.2;overflow:visible}
+.dialog .mode-switch+div .field-label,.dialog [x-show] > div > .field-label:first-child{margin-top:16px}
+.dialog .slip-row b{font-family:var(--sa);font-variant-numeric:tabular-nums;letter-spacing:0;font-size:15px}
