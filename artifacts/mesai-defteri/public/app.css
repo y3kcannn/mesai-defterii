@@ -687,3 +687,5 @@ h1{font-size:21px}
 .shift-start .cg-name>span:not(.cg-first){display:none!important}
 @media (max-height:540px){.cg-sh{font-size:7.5px;letter-spacing:0}}
 .chart-menu .chart-toggle:not([class*=" "]).on i,.chart-menu .chart-toggle.on:not(.weekday):not(.weekend):not(.holiday):not(.bayram):not(.leave) i{background:var(--m);border-color:var(--m)}
+.dialog form>.field-label.shift-field{grid-template-columns:1fr;gap:6px}.shift-field select{width:100%}
+.shift-tag{flex-basis:100%;color:var(--m);font-weight:500}

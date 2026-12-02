@@ -223,7 +223,9 @@ function mesaiDefteri() {
     get crewInfo() { return this.crews.find(c => c.id === this.crew) || this.crews[0]; },
     crewCount(id) { return this.people.filter(p => teamOf(p) === id).length; },
     shiftName(v) { return v + '. ekip · ' + vardiyaOf(v, this.today); },
-    get crewPeople() { const v = this.crew === 'tunel' ? +this.chartShift : -1; return this.people.filter(p => teamOf(p) === this.crew && (v < 0 || p.shift && vardiyaIdx(p.shift, this.today) === v)).sort((a, b) => (a.shift || 0) - (b.shift || 0)); }, // vardiyasızlar (topoğraf) üstte
+    get crewPeople() { return this.people.filter(p => teamOf(p) === this.crew).sort((a, b) => (a.shift || 0) - (b.shift || 0)); }, // vardiyasızlar üstte
+    // Tablo: tünelde yalnız seçili vardiyadaki ekip
+    get chartPeople() { const v = this.crew === 'tunel' ? +this.chartShift : -1; return v < 0 ? this.crewPeople : this.crewPeople.filter(p => p.shift && vardiyaIdx(p.shift, this.today) === v); },
     setCrew(id) {
       if (id === this.crew) return;
       setItem('mesai-ekip', this.crew = id);
@@ -394,14 +396,14 @@ function mesaiDefteri() {
     },
     get chartRows() {
       const s = this.chartShow, key = [this.year, this.month, this.today, entryIndex(this.entries), this.flashKey, this.flashIds, s.weekday, s.weekend, s.holiday, s.bayram, s.leave];
-      for (const p of this.crewPeople) key.push(p, p.id, p.name, p.photo, p.restDay, p.dailyHours, p.shift);
+      for (const p of this.chartPeople) key.push(p, p.id, p.name, p.photo, p.restDay, p.dailyHours, p.shift);
       return memo('chartRows', key, () => this.buildChartRows());
     },
     buildChartRows() {
       const mk = this.monthKey, today = this.chartTodayDay, show = this.chartShow, cols = this.chartDays, {flashKey, flashIds, formatHours: fh} = this;
       const byPerson = entryIndex(this.entries).month.get(mk) || new Map(), colDay = cols.map(c => toDate(c.key).getDay());
       let lastShift = 0;
-      return this.crewPeople.map(p => {
+      return this.chartPeople.map(p => {
         const head = p.shift && p.shift !== lastShift ? vardiyaOf(p.shift, this.today) : ''; lastShift = p.shift || 0;
         const rest = restOf(p), own = byPerson.get(p.id) || [], byDate = new Map(), isRest = e => toDate(e.date).getDay() === rest, flashOn = flashIds.includes(p.id);
         let carry = 0, total = 0;
