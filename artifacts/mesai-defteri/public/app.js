@@ -18,7 +18,7 @@ const p2 = n => String(n).padStart(2, '0'),
   uid = (p, n) => `${p}-${Date.now()}-${Math.random().toString(36).slice(2, 2 + n)}`,
   dailyOf = p => Number(p?.dailyHours) || 7.5,
   restOf = p => p?.restDay ?? 0,
-  teamOf = p => p.team === 'tunel' ? 'tunel' : 'yol',
+  teamOf = p => p.team === 'tunel' || p.team === 'ofis' ? p.team : 'yol',
   r2 = x => Math.round(x * 100) / 100,
   num = v => Number(String(v).trim().replace(',', '.')),
   sumH = a => a.reduce((s, x) => s + x.saat, 0),
@@ -126,7 +126,7 @@ function mesaiDefteri() {
       ['rapor', 'Raporlu', 'RAPOR', 'R', 'Maaştan düşülür'], ['mazeret', 'Mazeret izni', 'MAZERET', 'M', 'Ücretli']].map(([v, label, short, mini, note]) => ({value: 'izin-' + v, label, short, mini, note})),
     entryTypes: [{value: 'normal', label: 'Normal'}, {value: 'holiday', label: 'Resmî tatil'}, {value: 'bayram', label: 'Bayram'}],
     chartTypes: [['weekday', 'Hafta içi'], ['weekend', 'Hafta tatili'], ['holiday', 'Resmî tatil'], ['bayram', 'Bayram'], ['leave', 'İzin']],
-    crews: [{id: 'yol', label: 'Yol ekibi', icon: 'i-road'}, {id: 'tunel', label: 'Tünel ekibi', icon: 'i-tunnel'}],
+    crews: [{id: 'yol', label: 'Yol ekibi', icon: 'i-road'}, {id: 'tunel', label: 'Tünel ekibi', icon: 'i-tunnel'}, {id: 'ofis', label: 'Ofis', icon: 'i-office'}],
     themes: {light: 'Açık', dark: 'Koyu'},
     bdFx: fx('bd'),
     dlg: n => ({'x-show': `modal==='${n}'`, '@click.stop': '', 'aria-modal': 'true', role: 'dialog', 'aria-labelledby': n + '-title', ...fx('dlg')}),
@@ -152,7 +152,7 @@ function mesaiDefteri() {
         });
         this.persist();
       } else { this.people = valid(P); this.entries = valid(read('mesai-defteri-entries'), e => e.personId && /^\d{4}-\d{2}-\d{2}$/.test(e.date)); }
-      const c = getItem('mesai-ekip'); if (c === 'tunel' || c === 'yol') this.crew = c;
+      const c = getItem('mesai-ekip'); if (this.crews.some(x => x.id === c)) this.crew = c;
       this.selectedId = this.preferredId();
 
       const B = bulut, flush = () => B.flush().catch(() => {}), on = (t, f) => addEventListener(t, f);
@@ -214,7 +214,7 @@ function mesaiDefteri() {
 
     get crewInfo() { return this.crews.find(c => c.id === this.crew) || this.crews[0]; },
     crewCount(id) { return this.people.filter(p => teamOf(p) === id).length; },
-    get crewPeople() { return this.people.filter(p => teamOf(p) === this.crew); },
+    get crewPeople() { return this.people.filter(p => teamOf(p) === this.crew).sort((a, b) => (a.shift || 0) - (b.shift || 0)); }, // vardiyasızlar (topoğraf) üstte
     setCrew(id) {
       if (id === this.crew) return;
       setItem('mesai-ekip', this.crew = id);
@@ -385,13 +385,15 @@ function mesaiDefteri() {
     },
     get chartRows() {
       const s = this.chartShow, key = [this.year, this.month, this.today, entryIndex(this.entries), this.flashKey, this.flashIds, s.weekday, s.weekend, s.holiday, s.bayram, s.leave];
-      for (const p of this.crewPeople) key.push(p, p.id, p.name, p.photo, p.restDay, p.dailyHours);
+      for (const p of this.crewPeople) key.push(p, p.id, p.name, p.photo, p.restDay, p.dailyHours, p.shift);
       return memo('chartRows', key, () => this.buildChartRows());
     },
     buildChartRows() {
       const mk = this.monthKey, today = this.chartTodayDay, show = this.chartShow, cols = this.chartDays, {flashKey, flashIds, formatHours: fh} = this;
       const byPerson = entryIndex(this.entries).month.get(mk) || new Map(), colDay = cols.map(c => toDate(c.key).getDay());
+      let lastShift = 0;
       return this.crewPeople.map(p => {
+        const head = p.shift && p.shift !== lastShift ? p.shift + '. Vardiya' : ''; lastShift = p.shift || 0;
         const rest = restOf(p), own = byPerson.get(p.id) || [], byDate = new Map(), isRest = e => toDate(e.date).getDay() === rest, flashOn = flashIds.includes(p.id);
         let carry = 0, total = 0;
         for (const e of own) {
@@ -428,7 +430,7 @@ function mesaiDefteri() {
           }
           return {key: col.key, day: d, lead: !!col.lead, cls: cls.join(' '), text};
         });
-        return {id: p.id, name: p.name, first: this.firstName(p.name), av: avatar(p), cells, carry: carry ? fh(carry) : '', total: total ? fh(total) : '—'};
+        return {id: p.id, head, name: p.name, first: this.firstName(p.name), av: avatar(p), cells, carry: carry ? fh(carry) : '', total: total ? fh(total) : '—'};
       });
     },
 
@@ -599,7 +601,7 @@ function mesaiDefteri() {
       if (this.patFirst && !this.newPattern) return this.notify('Deseni onaylamak için tekrar çizin');
       const rec = {id: ed?.id || uid('p', 4), name, role: String(pf.role || '').trim(), team: teamOf(pf), netSalary: Number(pf.netSalary) || 65000, dailyHours: Number(pf.dailyHours) || 7.5,
         restDay: Number(pf.restDay) || 0, cumulativeTaxBase: Number(pf.cumulativeTaxBase) || 0, startDate: String(pf.startDate || ''), leaveCarry: Number(pf.leaveCarry) || 0, example: false,
-        ...(pf.photo !== undefined && {photo: pf.photo || ''})};
+        ...(teamOf(pf) === 'tunel' && [1, 2, 3].includes(+pf.shift) && {shift: +pf.shift}), ...(pf.photo !== undefined && {photo: pf.photo || ''})};
       if (locked) { rec.netSalary = ed.netSalary; rec.cumulativeTaxBase = ed.cumulativeTaxBase; } // kilitliyken maaş değişmez
       if (this.newPattern && !locked) { rec.pinHash = 'pat:' + await this.hashPin(rec.id, 'pat:' + this.newPattern); this.unlock(rec.id); }
       else if (ed?.pinHash && !(this.removePin && !locked)) rec.pinHash = ed.pinHash;
