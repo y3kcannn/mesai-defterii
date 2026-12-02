@@ -118,7 +118,7 @@ function mesaiDefteri() {
   };
 
   return {
-    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', chartShift: '', view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
+    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', shiftMenu: false, vardiyalar: VARDIYA, chartShift: (h => h < 8 ? 2 : h < 16 ? 0 : 1)(new Date().getHours()), view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
     pat: null, patFirst: '', patMsg: '', newPattern: '', theme: document.documentElement?.dataset.theme || 'light', netShown: 0, year: new Date().getFullYear(), month: new Date().getMonth(),
     result: null, calcError: false, calcErrorMessage: '', modal: '', editingEntry: null, editingPerson: null,
     entryForm: {day: 1, ym: '', carry: false, mode: 'work', type: 'normal', hours: 2, hoursText: '2'}, hourPresets: [.5, 1, 1.5, 2, 3, 4],
@@ -223,7 +223,7 @@ function mesaiDefteri() {
     get crewInfo() { return this.crews.find(c => c.id === this.crew) || this.crews[0]; },
     crewCount(id) { return this.people.filter(p => teamOf(p) === id).length; },
     shiftName(v) { return v + '. ekip · ' + vardiyaOf(v, this.today); },
-    get crewPeople() { const v = this.crew === 'tunel' && this.chartShift !== '' ? +this.chartShift : -1; return this.people.filter(p => teamOf(p) === this.crew && (v < 0 || p.shift && vardiyaIdx(p.shift, this.today) === v)).sort((a, b) => (a.shift || 0) - (b.shift || 0)); }, // vardiyasızlar (topoğraf) üstte
+    get crewPeople() { const v = this.crew === 'tunel' ? +this.chartShift : -1; return this.people.filter(p => teamOf(p) === this.crew && (v < 0 || p.shift && vardiyaIdx(p.shift, this.today) === v)).sort((a, b) => (a.shift || 0) - (b.shift || 0)); }, // vardiyasızlar (topoğraf) üstte
     setCrew(id) {
       if (id === this.crew) return;
       setItem('mesai-ekip', this.crew = id);
