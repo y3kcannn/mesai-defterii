@@ -517,7 +517,7 @@ html[data-theme=light] .theme-btn .moon,html[data-theme=dark] .theme-btn .sun{op
 @media (max-width:760px){
 :root{--p:12px;--sx:16px;--nh:66px;--c:36px}
 .workspace{display:block;padding:18px 0 calc(var(--nh) + 22px + env(safe-area-inset-bottom))}
-.rail{position:fixed;z-index:10;top:auto;left:max(var(--sx),env(safe-area-inset-left));right:max(var(--sx),env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));min-height:0;height:var(--nh);display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px;border:1px solid var(--l);background:var(--nb);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.rail{position:fixed;z-index:10;top:auto;left:max(var(--sx),env(safe-area-inset-left));right:max(var(--sx),env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));min-height:0;height:var(--nh);display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:5px;border:1px solid var(--l);background:var(--nb);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .workspace::after{content:"";position:fixed;z-index:9;left:0;right:0;bottom:0;height:calc(var(--nh) + max(8px,env(safe-area-inset-bottom)) + 14px);background:linear-gradient(var(--f0),var(--bg) 14px);pointer-events:none}
 .rail-group{display:contents}
 .rail-button{flex-direction:column;justify-content:center;gap:5px;padding:0 4px;text-align:center}
@@ -689,3 +689,34 @@ h1{font-size:21px}
 .chart-menu .chart-toggle:not([class*=" "]).on i,.chart-menu .chart-toggle.on:not(.weekday):not(.weekend):not(.holiday):not(.bayram):not(.leave) i{background:var(--m);border-color:var(--m)}
 .dialog form>.field-label.shift-field{grid-template-columns:1fr;gap:6px}.shift-field select{width:100%}
 .shift-tag{flex-basis:100%;color:var(--m);font-weight:500}
+/* Takvim: yaşlılar için sade üst bölüm */
+.person-bar{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 10px;padding:10px 12px;background:var(--sr);border:1px solid var(--l);text-align:left;color:var(--t);transition:transform .16s var(--e),border-color .16s}
+.person-bar:active{transform:scale(.98)}
+.pb-av{display:grid;place-items:center;flex-shrink:0}
+.pb-av :is(svg,img,span){width:48px;height:48px}
+.pb-txt{display:flex;flex-direction:column;min-width:0;flex:1}
+.pb-txt b{font:600 18px var(--sa);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb-txt small{font-size:14px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb-change{display:flex;align-items:center;gap:6px;font:500 13px var(--sa);color:var(--m);flex-shrink:0}
+.pb-change .ic{width:18px;height:18px}
+.quick-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.qa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;padding:8px 4px;background:var(--sr);border:1px solid var(--l);color:var(--t);font:500 13px var(--sa);transition:transform .16s var(--e),border-color .16s}
+.qa .ic{width:22px;height:22px;color:var(--m)}
+.qa:active{transform:scale(.97)}
+.qa.leave-btn.over span{color:var(--hi)}
+@media (hover:hover) and (pointer:fine){.person-bar:hover,.qa:hover{border-color:var(--lx)}}
+.cal-hint{margin:2px 0 10px;font-size:15px;color:var(--so)}
+.cal-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:12px 0 4px;font-size:13px;color:var(--so)}
+.cal-legend span{display:flex;align-items:center;gap:6px}
+.cal-legend i{width:16px;height:16px;border:1px solid var(--l);flex-shrink:0}
+.cal-legend b{font:600 12px var(--mo);color:var(--vi)}
+.lg-work{background:var(--wb)}.lg-rest{background:var(--vb)}.lg-leave{background:var(--lt),var(--lb)}.lg-hol{background:var(--wh)}
+.day-number{font-size:15px}
+.day-total{font-size:17px;font-weight:600}
+.qa.leave-btn span{font:500 13px var(--sa);letter-spacing:0;color:var(--t)}
+.app-menu{min-width:220px}
+.menu-item{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--l);background:var(--s);color:var(--t);font:500 14px var(--sa);text-align:left;transition:transform .16s var(--e),border-color .16s}
+.menu-item .ic{width:18px;height:18px;color:var(--m)}
+.menu-item:active{transform:scale(.98)}
+.menu-item.leave-btn.over span{color:var(--hi)}
+@media (hover:hover) and (pointer:fine){.menu-item:hover{border-color:var(--lx)}}
