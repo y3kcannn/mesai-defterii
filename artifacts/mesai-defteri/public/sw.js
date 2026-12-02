@@ -16,7 +16,7 @@ on('activate', e => e.waitUntil(caches.keys()
   .then(() => clients.claim())));
 
 on('fetch', e => {
-  const req = e.request, url = new URL(req.url), nav = req.mode == 'navigate', key = nav ? BASE : req;
+  const req = e.request, url = new URL(req.url), nav = req.mode == 'navigate', key = nav ? url.pathname : req; // her sayfa (/, /tablo/) kendi kopyası
   if (req.method != 'GET' || url.origin != location.origin || url.pathname.startsWith(BASE + 'api/')) return;
   // version.json hep ağdan
   if (url.pathname == BASE + 'version.json') return e.respondWith(fetch(req, { cache: 'no-store' }));
@@ -29,6 +29,8 @@ on('fetch', e => {
 // (iOS'ta zayıf bağlantıda beyaz ekranda kalmasın); ağ yanıtı arka planda önbelleği yine günceller.
 function networkFirst(e, req, url, nav, key) {
   const net = fetch(nav ? new Request(url.href, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(req, { cache: 'no-cache' })).then(r => {
+    // /tablo → /tablo/ gibi yönlendirmeler: gezinme yönlendirilmiş yanıtı kabul etmez, tarayıcıya yeniden yönlendir
+    if (nav && r.redirected) return Response.redirect(r.url, 302);
     if (r.ok && r.type == 'basic') { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy)).catch(() => {})); }
     return r;
   });

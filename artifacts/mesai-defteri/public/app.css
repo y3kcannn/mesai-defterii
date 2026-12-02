@@ -672,3 +672,8 @@ h1{font-size:21px}
 @keyframes rt-cell{0%,44%{opacity:0;transform:translateY(3px)}54%,82%{opacity:1;transform:none}92%,100%{opacity:0}}
 @media (max-width:760px) and (orientation:portrait) and (pointer:coarse){.chart-rotate{display:flex}.chart-wrap{display:none}}
 @media (max-width:760px) and (min-height:541px) and (not (pointer:coarse)){.chart-wrap{height:calc(100dvh - var(--nh) - 48px - env(safe-area-inset-bottom))}}
+.chief .rail,.chief .sync-float{display:none!important}
+.chief .workspace{grid-template-columns:minmax(0,1fr)}
+.chief .main-panel{margin-left:0}
+.chief .cg-cell,.chief .cg-name{cursor:default}
+.chief-crew{display:flex;gap:6px}

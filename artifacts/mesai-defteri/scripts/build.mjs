@@ -9,7 +9,7 @@
 //   etiketler arası boşluk; öznitelik değerlerine dokunulmaz)
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(import.meta.dirname ?? new URL('.', import.meta.url).pathname, '..'), pub = join(root, 'public'), dist = join(root, 'dist');
@@ -74,6 +74,9 @@ if (!html.includes('</head>')) throw Error('index.html has no </head>');
 html = html.replace('</head>', () => snippet + '</head>');
 if (esbuild) html = minifyHtml(html);
 write('index.html', html);
+// /tablo: şef modu aynı sayfa; base ile varlıklar kökten yüklenir
+mkdirSync(join(dist, 'tablo'));
+write('tablo/index.html', html.replace(/<head[^>]*>/, m => m + '<base href="/">'));
 
 // sw.js: SHELL sayfanın istediği ?v='li adreslerle aynı (ilk ziyaretin önbelleği tekrar indirmeden eşleşir)
 let sw = read('sw.js').replaceAll('__APP_VERSION__', version);

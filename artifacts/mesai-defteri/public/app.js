@@ -1,3 +1,6 @@
+// /tablo: şef modu, yalnız salt okunur ekip tablosu
+const CHIEF = /^\/tablo\/?$/.test(location.pathname) || /[?&]tablo\b/.test(location.search);
+if (CHIEF) document.documentElement.classList.add('chief');
 // <svg x-i=ad /> → Lucide ikonu #i-ad
 addEventListener('alpine:init', () => Alpine.directive('i', (el, {expression: x}) => {
   el.classList.add('ic'); el.setAttribute('aria-hidden', true); el.innerHTML = `<use href="#i-${x}"/>`;
@@ -111,7 +114,7 @@ function mesaiDefteri() {
   };
 
   return {
-    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, view: 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
+    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
     pat: null, patFirst: '', patMsg: '', newPattern: '', theme: document.documentElement?.dataset.theme || 'light', netShown: 0, year: new Date().getFullYear(), month: new Date().getMonth(),
     result: null, calcError: false, calcErrorMessage: '', modal: '', editingEntry: null, editingPerson: null,
     entryForm: {day: 1, ym: '', carry: false, mode: 'work', type: 'normal', hours: 2, hoursText: '2'}, hourPresets: [.5, 1, 1.5, 2, 3, 4],
@@ -584,7 +587,7 @@ function mesaiDefteri() {
     },
 
     // ── Personel ──
-    selectPerson(id) { this.selectedId = id; this.view = 'ledger'; },
+    selectPerson(id) { if (CHIEF) return; this.selectedId = id; this.view = 'ledger'; },
     openPersonForm(person = null) {
       this.editingPerson = person; this.removePin = this.lockOpen = false; this.patReset();
       this.personForm = person ? {restDay: 0, team: 'yol', ...person} : blankPerson(this.crew);
@@ -723,6 +726,7 @@ function mesaiDefteri() {
       netRaf = requestAnimationFrame(step);
     },
     chartCell(id, c) {
+      if (CHIEF) return;
       const e = c.lead && this.entries.find(x => x.personId === id && x.date === c.key && x.paidMonth === this.monthKey);
       if (c.lead && !e) return;
       if (this.chartPrev === null) this.chartPrev = this.selectedId || '';
