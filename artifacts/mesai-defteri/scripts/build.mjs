@@ -76,7 +76,10 @@ if (esbuild) html = minifyHtml(html);
 write('index.html', html);
 // /tablo: şef modu aynı sayfa; base ile varlıklar kökten yüklenir
 mkdirSync(join(dist, 'tablo'));
-write('tablo/index.html', html.replace(/<head[^>]*>/, m => m + '<base href="/">'));
+// kendi ana ekran ikonu ve adı
+write('tablo/index.html', [[/<head[^>]*>/, m => m + '<base href="/">'], ['manifest.webmanifest', 'manifest-tablo.webmanifest'], ['icon.svg', 'tablo-icon.svg'],
+  ['apple-touch-icon.png', 'tablo-apple-touch-icon.png'], ['apple-mobile-web-app-title content=Mesai', 'apple-mobile-web-app-title content=Tablo'], [/<title>[^<]*<\/title>/, '<title>Mesai Tablosu</title>']]
+  .reduce((h, [a, b]) => { if (!(typeof a == 'string' ? h.includes(a) : a.test(h))) fail('tablo: bulunamadı ' + a); return h.replace(a, b); }, html));
 
 // sw.js: SHELL sayfanın istediği ?v='li adreslerle aynı (ilk ziyaretin önbelleği tekrar indirmeden eşleşir)
 let sw = read('sw.js').replaceAll('__APP_VERSION__', version);
