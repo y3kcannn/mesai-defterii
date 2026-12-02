@@ -316,7 +316,6 @@ h1{display:flex;align-items:baseline;gap:8px;font-size:29px;line-height:1.1;font
 .avatar.photo img,.photo-view img{object-fit:cover}
 .cg-name .avatar{width:22px;height:22px}
 .cg-name .cg-first{max-width:58px;overflow:hidden;text-overflow:ellipsis;line-height:1}
-.chart-legend{display:flex;gap:4px;margin:0 6px 0 auto}
 .chart-toggle{display:flex;min-width:0;padding:0 10px;color:var(--di)}
 .chart-toggle i{width:10px;height:10px;border:1px solid currentColor;display:inline-block;flex-shrink:0;transition:background-color .18s var(--e),border-color .18s}
 .chart-toggle.on{color:var(--t);border-color:var(--lx)}
@@ -676,4 +675,10 @@ h1{font-size:21px}
 .chief .workspace{grid-template-columns:minmax(0,1fr)}
 .chief .main-panel{margin-left:0}
 .chief .cg-cell,.chief .cg-name{cursor:default}
-.chief-crew{display:flex;gap:6px}
+.chart-ctl{margin-left:auto}
+.chief-crew{display:flex;gap:4px;margin-right:6px}
+.chart-ctl .icon-button.on{background:var(--mw);border-color:var(--m);color:var(--mi)}
+.chart-set{position:relative;display:flex}
+.chart-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:4px;min-width:180px;padding:10px;background:var(--sr);border:1px solid var(--lx);box-shadow:var(--e2,0 8px 24px #0002)}
+.chart-menu b{font:500 10px var(--mono,'DM Mono',monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--mu);padding:0 2px 4px}
+.chart-menu .chart-toggle{justify-content:flex-start;height:34px;font-size:12px}
