@@ -117,7 +117,7 @@ function mesaiDefteri() {
   };
 
   return {
-    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
+    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
     pat: null, patFirst: '', patMsg: '', newPattern: '', theme: document.documentElement?.dataset.theme || 'light', netShown: 0, year: new Date().getFullYear(), month: new Date().getMonth(),
     result: null, calcError: false, calcErrorMessage: '', modal: '', editingEntry: null, editingPerson: null,
     entryForm: {day: 1, ym: '', carry: false, mode: 'work', type: 'normal', hours: 2, hoursText: '2'}, hourPresets: [.5, 1, 1.5, 2, 3, 4],
@@ -179,7 +179,11 @@ function mesaiDefteri() {
       on('storage', () => { for (const k in saved) delete saved[k]; });
       on('online', () => { this.online = true; flush(); this.sync(); this.calculate(); });
       on('offline', () => { this.online = false; });
-      on('resize', () => { if (this.view === 'chart') this.chartScroll(); });
+      // Tablo alanının genişliği izlenir: ilk ölçümde sığdır + bugüne kaydır; sonra yalnız genişlik değişince sığdır
+      // (iOS'ta kaydırırken adres çubuğu yükseklik değiştirir; bu kaydırmayı sıfırlamamalı)
+      let lastW = 0;
+      const ro = new ResizeObserver(([x]) => { const w = Math.round(x.contentRect.width); if (!w || w === lastW) return; const first = !lastW; lastW = w; first ? this.chartScroll() : this.chartFit(); });
+      this.$nextTick(() => { const g = document.querySelector('.chart-grid'); if (g) ro.observe(g); });
       on('pointerup', () => { this.selecting = false; });
       on('keydown', e => {
         if (this.view !== 'chart' || !this.sel || this.modal) return;
@@ -744,7 +748,7 @@ function mesaiDefteri() {
     chartFit() {
       const g = this.chartGrid(); if (!g) return;
       const w = g.clientWidth - 64 - (this.chartLegacy ? 77 : 0) - 68 - 2, n = Math.max(1, Math.min(this.chartDays.length, Math.floor((w + 1) / 41)));
-      g.querySelector('.cg-table').style.setProperty('--col', ((w - (n - 1)) / n).toFixed(2) + 'px');
+      this.chartCol = ((w - (n - 1)) / n).toFixed(2) + 'px'; // Alpine :style'ı her çizimde yeniden yazar; genişlik durumda tutulur
     },
     chartScroll() {
       clearTimeout(chartTimer);

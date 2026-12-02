@@ -686,4 +686,3 @@ h1{font-size:21px}
 .cg-sh{font:600 9px var(--mo);letter-spacing:.06em;color:var(--mu);white-space:nowrap}
 .shift-start .cg-name>span:not(.cg-first){display:none!important}
 @media (max-height:540px){.cg-sh{font-size:7.5px;letter-spacing:0}}
-.cg-row>:not(template){contain:layout paint}
