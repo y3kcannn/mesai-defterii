@@ -683,4 +683,6 @@ h1{font-size:21px}
 .chart-menu b{font:500 10px var(--mono,'DM Mono',monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--mu);padding:0 2px 4px}
 .chart-menu .chart-toggle{justify-content:flex-start;height:34px;font-size:12px}
 .cg-row.shift-start>:not(template){border-top:3px solid var(--lx)}
-.cg-sh{position:absolute;top:3px;left:0;right:0;text-align:center;font:500 8px var(--mo);letter-spacing:.06em;color:var(--mu);white-space:nowrap}
+.cg-sh{font:600 9px var(--mo);letter-spacing:.06em;color:var(--mu);white-space:nowrap}
+.shift-start .cg-name>span:not(.cg-first){display:none!important}
+@media (max-height:540px){.cg-sh{font-size:7.5px;letter-spacing:0}}

@@ -6,6 +6,9 @@ addEventListener('alpine:init', () => Alpine.directive('i', (el, {expression: x}
   el.classList.add('ic'); el.setAttribute('aria-hidden', true); el.innerHTML = `<use href="#i-${x}"/>`;
 }));
 
+// Tünel vardiyaları haftalık döner (pazartesi): sabah → akşam → gece. 30.11.2026 haftası: 1. ekip sabah, 2. gece, 3. akşam
+const VARDIYA = ['Sabah 08–16', 'Akşam 16–24', 'Gece 24–08'], VARDIYA_BAZ = {1: 0, 2: 2, 3: 1},
+  vardiyaOf = (ekip, d) => { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7), w = Math.round((m - new Date(2026, 10, 30)) / 6048e5); return VARDIYA[((VARDIYA_BAZ[ekip] + w) % 3 + 3) % 3]; };
 const AYLAR = 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split(' ');
 const p2 = n => String(n).padStart(2, '0'),
   ymOf = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}`,
@@ -210,10 +213,11 @@ function mesaiDefteri() {
     formatHours: v => hoursFmt.format(Number(v || 0)),
     fmtDays: v => daysFmt.format(v),
     money: v => v == null || !Number.isFinite(Number(v)) ? '—' : moneyFmt.format(Number(v)),
-    firstName: n => (n || '').trim().split(/\s+/)[0] || '',
+    firstName: n => { const w = (n || '').trim().split(/\s+/); return w.find(x => !x.endsWith('.')) || w[0] || ''; }, // 'A. Server' → Server
 
     get crewInfo() { return this.crews.find(c => c.id === this.crew) || this.crews[0]; },
     crewCount(id) { return this.people.filter(p => teamOf(p) === id).length; },
+    shiftName(v) { return v + '. ekip · ' + vardiyaOf(v, this.today); },
     get crewPeople() { return this.people.filter(p => teamOf(p) === this.crew).sort((a, b) => (a.shift || 0) - (b.shift || 0)); }, // vardiyasızlar (topoğraf) üstte
     setCrew(id) {
       if (id === this.crew) return;
@@ -393,7 +397,7 @@ function mesaiDefteri() {
       const byPerson = entryIndex(this.entries).month.get(mk) || new Map(), colDay = cols.map(c => toDate(c.key).getDay());
       let lastShift = 0;
       return this.crewPeople.map(p => {
-        const head = p.shift && p.shift !== lastShift ? p.shift + '. Vardiya' : ''; lastShift = p.shift || 0;
+        const head = p.shift && p.shift !== lastShift ? vardiyaOf(p.shift, this.today) : ''; lastShift = p.shift || 0;
         const rest = restOf(p), own = byPerson.get(p.id) || [], byDate = new Map(), isRest = e => toDate(e.date).getDay() === rest, flashOn = flashIds.includes(p.id);
         let carry = 0, total = 0;
         for (const e of own) {
