@@ -118,7 +118,7 @@ function mesaiDefteri() {
   };
 
   return {
-    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', shiftMenu: false, appMenu: false, vardiyalar: VARDIYA, chartShift: (h => h < 8 ? 2 : h < 16 ? 0 : 1)(new Date().getHours()), view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
+    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', appMenu: false, view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
     pat: null, patFirst: '', patMsg: '', newPattern: '', theme: document.documentElement?.dataset.theme || 'light', netShown: 0, year: new Date().getFullYear(), month: new Date().getMonth(),
     result: null, calcError: false, calcErrorMessage: '', modal: '', editingEntry: null, editingPerson: null,
     entryForm: {day: 1, ym: '', carry: false, mode: 'work', type: 'normal', hours: 2, hoursText: '2'}, hourPresets: [.5, 1, 1.5, 2, 3, 4],
@@ -225,7 +225,8 @@ function mesaiDefteri() {
     shiftName(v) { return v + '. ekip · ' + vardiyaOf(v, this.today); },
     get crewPeople() { return this.people.filter(p => teamOf(p) === this.crew).sort((a, b) => (a.shift || 0) - (b.shift || 0)); }, // vardiyasızlar üstte
     // Tablo: tünelde yalnız seçili vardiyadaki ekip
-    get chartPeople() { const v = this.crew === 'tunel' ? +this.chartShift : -1; return v < 0 ? this.crewPeople : this.crewPeople.filter(p => p.shift && vardiyaIdx(p.shift, this.today) === v); },
+    // Tablo: tünel o haftanın vardiya sırasıyla (sabah, akşam, gece) bloklar halinde
+    get chartPeople() { const ix = p => p.shift ? vardiyaIdx(p.shift, this.today) + 1 : 0; return this.crew === 'tunel' ? [...this.crewPeople].sort((a, b) => ix(a) - ix(b)) : this.crewPeople; },
     setCrew(id) {
       if (id === this.crew) return;
       setItem('mesai-ekip', this.crew = id);

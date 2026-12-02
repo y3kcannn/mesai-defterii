@@ -269,7 +269,7 @@ h1{display:flex;align-items:baseline;gap:8px;font-size:29px;line-height:1.1;font
 /* Tablo (kişi × gün) */
 .chart-wrap{position:relative;min-width:0}
 .chart-grid{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;border:1px solid var(--l);background:var(--s);box-shadow:var(--e1)}
-.cg-table{display:grid;grid-template-columns:64px repeat(var(--days),var(--col,40px)) 68px;grid-template-rows:34px;grid-auto-rows:36px;gap:1px;min-width:100%;width:max-content;background:var(--gr);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cg-table{display:grid;grid-template-columns:64px repeat(var(--days),var(--col,40px)) 68px;grid-template-rows:34px;grid-auto-rows:auto;gap:1px;min-width:100%;width:max-content;background:var(--gr);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .cg-row{display:contents}
 .cg-row>template{display:none}
 .cg-row>:not(template){border:0;background:var(--s);font:13px var(--mo);color:var(--t);min-width:0;overflow:hidden;white-space:nowrap}
@@ -636,7 +636,7 @@ h1{font-size:21px}
 @media (min-height:541px) and (not (pointer:coarse)){
 .chart-wrap{height:calc(100dvh - 56px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 .chart-wrap .chart-grid{flex:0 1 auto;min-height:0;scroll-snap-type:none}
-.cg-table{--n:clamp(124px,9vw,170px) repeat(var(--days),minmax(26px,1fr));--tc:clamp(72px,5.5vw,116px);width:100%;min-width:min-content;grid-template-columns:var(--n) var(--tc);grid-template-rows:58px;grid-auto-rows:52px}
+.cg-table{--n:clamp(124px,9vw,170px) repeat(var(--days),minmax(26px,1fr));--tc:clamp(72px,5.5vw,116px);width:100%;min-width:min-content;grid-template-columns:var(--n) var(--tc);grid-template-rows:58px;grid-auto-rows:auto;--rh:52px}
 .cg-table.has-carry{grid-template-columns:var(--n) 80px var(--tc)}
 .cg-row>:not(template){font-size:clamp(13px,1.15vw,20px)}
 .cg-day b{font-size:clamp(14px,1.05vw,19px)}
@@ -676,16 +676,12 @@ h1{font-size:21px}
 .chief .main-panel{margin-left:0}
 .chief .cg-cell,.chief .cg-name{cursor:default}
 .chart-ctl{margin-left:auto}
-.chief-crew{display:flex;gap:4px;margin-right:6px}
+.chief-crew{display:flex;gap:inherit}
 .chart-ctl .icon-button.on{background:var(--mw);border-color:var(--m);color:var(--mi)}
 .chart-set{position:relative;display:flex}
 .chart-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:4px;min-width:180px;padding:10px;background:var(--sr);border:1px solid var(--lx);box-shadow:var(--e2,0 8px 24px #0002)}
 .chart-menu b{font:500 10px var(--mono,'DM Mono',monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--mu);padding:0 2px 4px}
 .chart-menu .chart-toggle{justify-content:flex-start;height:34px;font-size:12px}
-.cg-row.shift-start>:not(template){border-top:3px solid var(--lx)}
-.cg-sh{font:600 9px var(--mo);letter-spacing:.06em;color:var(--mu);white-space:nowrap}
-.shift-start .cg-name>span:not(.cg-first){display:none!important}
-@media (max-height:540px){.cg-sh{font-size:7.5px;letter-spacing:0}}
 .chart-menu .chart-toggle:not([class*=" "]).on i,.chart-menu .chart-toggle.on:not(.weekday):not(.weekend):not(.holiday):not(.bayram):not(.leave) i{background:var(--m);border-color:var(--m)}
 .dialog form>.field-label.shift-field{grid-template-columns:1fr;gap:6px}.shift-field select{width:100%}
 .shift-tag{flex-basis:100%;color:var(--m);font-weight:500}
@@ -731,3 +727,17 @@ h1{font-size:21px}
 .dialog .multi-person>span:nth-child(2){white-space:normal;line-height:1.2;overflow:visible}
 .dialog .mode-switch+div .field-label,.dialog [x-show] > div > .field-label:first-child{margin-top:16px}
 .dialog .slip-row b{font-family:var(--sa);font-variant-numeric:tabular-nums;letter-spacing:0;font-size:15px}
+.cg-row:not(.cg-head)>:not(template,.cg-sep){height:var(--rh,36px)}
+.cg-table.tight{--rh:30px}
+@media (min-height:541px) and (not (pointer:coarse)){.cg-table.tight{--rh:29px}}
+.cg-row>.cg-sep{grid-column:1/-1;height:26px;place-items:center start;background:var(--s2);border-top:2px solid var(--lx);font:600 12px var(--sa);color:var(--so)}
+.cg-sep span{position:sticky;left:0;padding:0 12px}
+.tight .cg-name .cg-first{font-size:13px}
+.tight .cg-name>span:not(.cg-first){display:none!important}
+.tight .cg-row>.cg-name{grid-auto-flow:column;justify-content:start;padding-left:12px}
+.chart-ctl{gap:4px}
+.chart-ctl .chart-set{margin:0}
+.cg-head>.cg-total{text-transform:none;letter-spacing:0;font:600 12px var(--sa)}
+.cg-table{font-variant-numeric:tabular-nums}
+.cg-row>:not(template),.cg-day b{font-family:var(--sa)}
+@media (max-height:540px){.tight .cg-row>.cg-name{padding-left:6px}.tight .cg-name .cg-first{font-size:12px}}
