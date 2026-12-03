@@ -699,7 +699,7 @@ function mesaiDefteri() {
       const apply = () => {
         this.theme = r.dataset.theme = t;
         setItem('mesai-tema', t);
-        meta('theme-color', {light: '#e8d6ae', dark: '#e8d6ae'}[t]);
+        meta('theme-color', {light: '#ece5d3', dark: '#1d1b17'}[t]);
         meta('apple-mobile-web-app-status-bar-style', t === 'light' ? 'default' : 'black-translucent');
       };
       if (document.startViewTransition && !calm()) document.startViewTransition(apply).ready.catch(() => {});
