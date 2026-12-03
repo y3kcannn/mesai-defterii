@@ -751,3 +751,21 @@ h1{font-size:21px}
 
 .rotate-back{margin-top:18px;min-height:44px}
 .manage-intro{padding-block:8px}.add-person{margin:-2px 0}
+/* Telefon yatay: kişi çubuğu gizli, takvim ve ödeme aynı boyda, hücrelerde çakışma yok */
+@media (orientation:landscape) and (max-height:540px){
+.person-bar{display:none!important}
+.main-panel{overflow:hidden}
+.ledger-layout{grid-template-rows:minmax(0,1fr);align-items:stretch}
+.calendar-panel,.summary-column{height:100%;min-height:0}
+.summary-column{display:flex;flex-direction:column;overflow:hidden}
+.summary-column>.pay-card{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px}
+.pay-card>.panel-topline{margin-bottom:0}
+.pin-lock{padding:6px 0 0;gap:2px}
+.pin-lock .pin-icon{display:none}
+.pin-lock b{font-size:14px}.pin-lock p{font-size:12px;margin:0}
+.pattern-pad{width:min(180px,calc(100dvh - 160px))}
+.cal-hint{font-size:13px;margin:0 0 6px}
+.day-number{top:5px;left:7px;font-size:14px}
+.day-total{top:5px;bottom:auto;right:7px;font-size:14px}
+.leave-label,.special-label{left:6px;right:6px;bottom:5px;top:auto;font-size:8px;letter-spacing:0;overflow:hidden;text-overflow:clip;white-space:nowrap}}
+@media (orientation:landscape) and (max-height:540px) and (max-width:720px){.ledger-layout{grid-template-columns:minmax(0,1fr) 230px}.leave-label,.special-label{left:4px;right:2px}}
