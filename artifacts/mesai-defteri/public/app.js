@@ -6,10 +6,6 @@ addEventListener('alpine:init', () => Alpine.directive('i', (el, {expression: x}
   el.classList.add('ic'); el.setAttribute('aria-hidden', true); el.innerHTML = `<use href="#i-${x}"/>`;
 }));
 
-// Tünel vardiyaları haftalık döner (pazartesi): sabah → akşam → gece. 30.11.2026 haftası: 1. ekip sabah, 2. gece, 3. akşam
-const VARDIYA = ['Sabah 08–16', 'Akşam 16–24', 'Gece 24–08'], VARDIYA_BAZ = {1: 0, 2: 2, 3: 1},
-  vardiyaIdx = (ekip, d) => { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7), w = Math.round((m - new Date(2026, 10, 30)) / 6048e5); return ((VARDIYA_BAZ[ekip] + w) % 3 + 3) % 3; },
-  vardiyaOf = (ekip, d) => VARDIYA[vardiyaIdx(ekip, d)];
 const AYLAR = 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split(' ');
 const p2 = n => String(n).padStart(2, '0'),
   ymOf = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}`,
@@ -130,7 +126,7 @@ function mesaiDefteri() {
       ['rapor', 'Raporlu', 'RAPOR', 'R', 'Maaştan düşülür'], ['mazeret', 'Mazeret izni', 'MAZERET', 'M', 'Ücretli']].map(([v, label, short, mini, note]) => ({value: 'izin-' + v, label, short, mini, note})),
     entryTypes: [{value: 'normal', label: 'Normal'}, {value: 'holiday', label: 'Resmî tatil'}, {value: 'bayram', label: 'Bayram'}],
     chartTypes: [['weekday', 'Hafta içi'], ['weekend', 'Hafta tatili'], ['holiday', 'Resmî tatil'], ['bayram', 'Bayram'], ['leave', 'İzin']],
-    crews: [{id: 'yol', label: 'Yol ekibi', icon: 'i-road'}, {id: 'tunel', label: 'Tünel ekibi', icon: 'i-tunnel'}, {id: 'ofis', label: 'Ofis', icon: 'i-office'}],
+    crews: [{id: 'yol', label: 'Yol ekibi', icon: 'i-road'}],
     themes: {light: 'Açık', dark: 'Koyu'},
     bdFx: fx('bd'),
     dlg: n => ({'x-show': `modal==='${n}'`, '@click.stop': '', 'aria-modal': 'true', role: 'dialog', 'aria-labelledby': n + '-title', ...fx('dlg')}),
@@ -224,17 +220,9 @@ function mesaiDefteri() {
 
     get crewInfo() { return this.crews.find(c => c.id === this.crew) || this.crews[0]; },
     crewCount(id) { return this.people.filter(p => teamOf(p) === id).length; },
-    shiftName(v) { return v + '. ekip · ' + vardiyaOf(v, this.today); },
-    get crewPeople() { return this.people.filter(p => teamOf(p) === this.crew).sort((a, b) => (a.shift || 0) - (b.shift || 0)); }, // vardiyasızlar üstte
-    // Tablo: tünelde yalnız seçili vardiyadaki ekip
-    // Tablo: tünel o haftanın vardiya sırasıyla (sabah, akşam, gece) bloklar halinde
-    // Tablo blokları: tünelde Sabah / Akşam / Gece ayrı tablolar, diğer ekipler tek tablo
-    get chartGroups() {
-      const rows = this.keep('chart', 'chartRows');
-      if (this.crew !== 'tunel') return [{key: this.crew, title: '', rows}];
-      return ['Sabah', 'Akşam', 'Gece'].map((title, k) => ({key: 'v' + k, title, rows: rows.filter(r => r.sx === k)})).filter(g => g.rows.length);
-    },
-    get chartPeople() { const ix = p => p.shift ? vardiyaIdx(p.shift, this.today) + 1 : 0; return this.crew === 'tunel' ? [...this.crewPeople].sort((a, b) => ix(a) - ix(b)) : this.crewPeople; },
+    get crewPeople() { return this.people.filter(p => teamOf(p) === this.crew); },
+    get chartGroups() { return [{key: this.crew, rows: this.keep('chart', 'chartRows')}]; },
+    get chartPeople() { return this.crewPeople; },
     setCrew(id) {
       if (id === this.crew) return;
       setItem('mesai-ekip', this.crew = id);
@@ -405,7 +393,7 @@ function mesaiDefteri() {
     },
     get chartRows() {
       const s = this.chartShow, key = [this.year, this.month, this.today, entryIndex(this.entries), this.flashKey, this.flashIds, s.weekday, s.weekend, s.holiday, s.bayram, s.leave];
-      for (const p of this.chartPeople) key.push(p, p.id, p.name, p.photo, p.restDay, p.dailyHours, p.shift);
+      for (const p of this.chartPeople) key.push(p, p.id, p.name, p.photo, p.restDay, p.dailyHours);
       return memo('chartRows', key, () => this.buildChartRows());
     },
     buildChartRows() {
@@ -448,7 +436,7 @@ function mesaiDefteri() {
           }
           return {key: col.key, day: d, lead: !!col.lead, cls: cls.join(' '), text};
         });
-        return {id: p.id, i, sx: p.shift ? vardiyaIdx(p.shift, this.today) : -1, name: p.name, first: this.firstName(p.name), av: avatar(p), cells, carry: carry ? fh(carry) : '', total: total ? fh(total) : ''};
+        return {id: p.id, i, name: p.name, first: this.firstName(p.name), av: avatar(p), cells, carry: carry ? fh(carry) : '', total: total ? fh(total) : ''};
       });
     },
 
@@ -619,7 +607,7 @@ function mesaiDefteri() {
       if (this.patFirst && !this.newPattern) return this.notify('Deseni onaylamak için tekrar çizin');
       const rec = {id: ed?.id || uid('p', 4), name, role: String(pf.role || '').trim(), team: teamOf(pf), netSalary: Number(pf.netSalary) >= 0 ? Number(pf.netSalary) : 65000, dailyHours: Number(pf.dailyHours) || 7.5,
         restDay: Number(pf.restDay) || 0, cumulativeTaxBase: Number(pf.cumulativeTaxBase) || 0, startDate: String(pf.startDate || ''), leaveCarry: Number(pf.leaveCarry) || 0, example: false,
-        ...(teamOf(pf) === 'tunel' && [1, 2, 3].includes(+pf.shift) && {shift: +pf.shift}), ...(pf.photo !== undefined && {photo: pf.photo || ''})};
+        ...(pf.photo !== undefined && {photo: pf.photo || ''})};
       if (locked) { rec.netSalary = ed.netSalary; rec.cumulativeTaxBase = ed.cumulativeTaxBase; } // kilitliyken maaş değişmez
       if (this.newPattern && !locked) { rec.pinHash = 'pat:' + await this.hashPin(rec.id, 'pat:' + this.newPattern); this.unlock(rec.id); }
       else if (ed?.pinHash && !(this.removePin && !locked)) rec.pinHash = ed.pinHash;
