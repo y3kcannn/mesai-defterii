@@ -671,9 +671,12 @@ h1{font-size:21px}
 @keyframes rt-cell{0%,44%{opacity:0;transform:translateY(3px)}54%,82%{opacity:1;transform:none}92%,100%{opacity:0}}
 @media (max-width:760px) and (orientation:portrait) and (pointer:coarse){.chart-rotate{display:flex}.chart-wrap{display:none}}
 @media (max-width:760px) and (min-height:541px) and (not (pointer:coarse)){.chart-wrap{height:calc(100dvh - var(--nh) - 48px - env(safe-area-inset-bottom))}}
-.chief .rail,.chief .sync-float{display:none!important}
-.chief .workspace{grid-template-columns:minmax(0,1fr)}
-.chief .main-panel{margin-left:0}
+.chief .sync-float{display:none!important}
+.workspace{grid-template-columns:minmax(0,1fr)!important}
+.workspace::after{display:none}
+:root{--nh:0px!important}
+.main-panel{margin-left:0}
+.heading-row:has(.back-btn){display:flex;align-items:center;gap:10px}
 .chief .cg-cell,.chief .cg-name{cursor:default}
 .chart-ctl{margin-left:auto}
 .chief-crew{display:flex;gap:inherit}
@@ -745,3 +748,5 @@ h1{font-size:21px}
 .cg-name .avatar{width:min(22px,calc(var(--rh) - 4px));height:min(22px,calc(var(--rh) - 4px))}
 .cg-row:not(.cg-head)>:not(template){font-size:min(12px,calc(var(--rh) - 3px))}
 .cg-day b{font-size:12px}.cg-day small{font-size:9px}}
+
+.rotate-back{margin-top:18px;min-height:44px}
