@@ -122,7 +122,7 @@ function mesaiDefteri() {
     pat: null, patFirst: '', patMsg: '', newPattern: '', theme: document.documentElement?.dataset.theme || 'light', netShown: 0, year: new Date().getFullYear(), month: new Date().getMonth(),
     result: null, calcError: false, calcErrorMessage: '', modal: '', editingEntry: null, editingPerson: null,
     entryForm: {day: 1, ym: '', carry: false, mode: 'work', type: 'normal', hours: 2, hoursText: '2'}, hourPresets: [.5, 1, 1.5, 2, 3, 4],
-    personForm: blankPerson(), toast: '', toastTimer: null, chartShow: {weekday: true, weekend: false, holiday: false, bayram: false, leave: false},
+    personForm: blankPerson(), toast: '', toastTimer: null, chartShow: {weekday: true, weekend: true, holiday: false, bayram: false, leave: false, ...read('mesai-tablo-goster')}, // / ve /tablo aynı seçimi kullanır
     unlockedIds: [], flashKey: '', flashIds: [], flashTimer: null, removePin: false,
     weekdays: 'PZT SAL ÇAR PER CUM CMT PAZ'.split(' '), dayNames: 'Pazar Pazartesi Salı Çarşamba Perşembe Cuma Cumartesi'.split(' '), restDayOptions: [1, 2, 3, 4, 5, 6, 0],
     // değer, ad, takvim/tablo kısaltması, açıklama
@@ -191,6 +191,7 @@ function mesaiDefteri() {
         if (e.key === 'Escape') this.sel = null;
         else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && !String(getSelection()).trim()) { e.preventDefault(); this.copySel(); }
       });
+      this.$watch('chartShow', v => setItem('mesai-tablo-goster', JSON.stringify(v)), {deep: true});
       this.$watch('selectedId', id => { if (id && this.chartPrev === null) setItem('mesai-defteri-secili', id); this.calculate(); });
       this.$watch('sel', v => { if (!v) this.selTouch = false; });
       this.$watch('month', () => { this.sel = null; this.calculate(); if (this.view === 'chart') this.chartScroll(); });
