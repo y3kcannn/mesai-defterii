@@ -643,7 +643,7 @@ h1{font-size:21px}
 .cg-day small{font-size:clamp(10px,.75vw,12px)}
 .cg-row>.cg-name{grid-template-columns:auto minmax(0,1fr);justify-content:start;gap:10px;padding:0 12px;font-size:clamp(13px,1vw,15px)}
 .cg-name .avatar{width:34px;height:34px}
-.cg-name .cg-first{max-width:none;min-width:0;white-space:nowrap}
+.cg-name .cg-first{max-width:none;min-width:0;white-space:nowrap;justify-self:start;text-align:left}
 .cg-head>.cg-total,.cg-head>.cg-carry{font-size:12px}
 .cg-total .ic{width:15px;height:15px}
 .app-shell.wide{max-width:none}}
@@ -732,9 +732,16 @@ h1{font-size:21px}
 .cg-head>.cg-total{text-transform:none;letter-spacing:0;font:600 12px var(--sa)}
 .cg-table{font-variant-numeric:tabular-nums}
 .cg-row>:not(template),.cg-day b{font-family:var(--sa)}
-.cg-row:not(.cg-head)>:not(template){height:var(--rh,36px)}
-.chart-wrap .chart-grid,.chart-grid{border:0;background:none;box-shadow:none}
-.cg-block{display:flex;flex-direction:column;gap:8px}
-.cg-block+.cg-block{margin-top:20px}
-.cg-block .cg-table{border:1px solid var(--l);box-shadow:var(--e1);min-height:0}
-.cg-block-title{margin:0;font:600 16px var(--sa);color:var(--t);position:sticky;left:0;width:max-content}
+.cg-row:not(.cg-head)>:not(template){height:var(--rh,44px)}
+.cg-table .cg-gap{grid-column:1/-1;height:12px;padding:0;background:var(--bg)!important;border:0!important;box-shadow:0 -1px 0 var(--lx),0 1px 0 var(--lx)}
+
+/* Telefon (yatay): tüm ay ve kişiler tek ekranda */
+@media (pointer:coarse){
+.cg-table .cg-gap{height:6px}
+.cg-table{grid-template-columns:88px repeat(var(--days),var(--col,40px)) 44px}.cg-table.has-carry{grid-template-columns:88px repeat(var(--days),var(--col,40px)) 77px 44px}
+.cg-row:not(.cg-head)>.cg-name .cg-first{max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cg-head>.cg-total{font-size:10px}
+.cg-row:not(.cg-head)>.cg-name{grid-auto-flow:column;grid-template-columns:auto minmax(0,1fr);justify-content:start;justify-items:start;gap:4px;padding:0 4px}
+.cg-name .avatar{width:min(22px,calc(var(--rh) - 4px));height:min(22px,calc(var(--rh) - 4px))}
+.cg-row:not(.cg-head)>:not(template){font-size:min(12px,calc(var(--rh) - 3px))}
+.cg-day b{font-size:12px}.cg-day small{font-size:9px}}

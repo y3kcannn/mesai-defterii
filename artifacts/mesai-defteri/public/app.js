@@ -118,7 +118,7 @@ function mesaiDefteri() {
   };
 
   return {
-    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', appMenu: false, view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
+    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', chartRh: '', appMenu: false, view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
     pat: null, patFirst: '', patMsg: '', newPattern: '', theme: document.documentElement?.dataset.theme || 'light', netShown: 0, year: new Date().getFullYear(), month: new Date().getMonth(),
     result: null, calcError: false, calcErrorMessage: '', modal: '', editingEntry: null, editingPerson: null,
     entryForm: {day: 1, ym: '', carry: false, mode: 'work', type: 'normal', hours: 2, hoursText: '2'}, hourPresets: [.5, 1, 1.5, 2, 3, 4],
@@ -191,6 +191,7 @@ function mesaiDefteri() {
         if (e.key === 'Escape') this.sel = null;
         else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && !String(getSelection()).trim()) { e.preventDefault(); this.copySel(); }
       });
+      this.$watch('crew', () => this.$nextTick(() => this.chartFit()));
       this.$watch('chartShow', v => setItem('mesai-tablo-goster', JSON.stringify(v)), {deep: true});
       this.$watch('selectedId', id => { if (id && this.chartPrev === null) setItem('mesai-defteri-secili', id); this.calculate(); });
       this.$watch('sel', v => { if (!v) this.selTouch = false; });
@@ -447,7 +448,7 @@ function mesaiDefteri() {
           }
           return {key: col.key, day: d, lead: !!col.lead, cls: cls.join(' '), text};
         });
-        return {id: p.id, i, sx: p.shift ? vardiyaIdx(p.shift, this.today) : -1, name: p.name, first: this.firstName(p.name), av: avatar(p), cells, carry: carry ? fh(carry) : '', total: total ? fh(total) : '—'};
+        return {id: p.id, i, sx: p.shift ? vardiyaIdx(p.shift, this.today) : -1, name: p.name, first: this.firstName(p.name), av: avatar(p), cells, carry: carry ? fh(carry) : '', total: total ? fh(total) : ''};
       });
     },
 
@@ -756,7 +757,13 @@ function mesaiDefteri() {
     // Gün sütunları alana tam sığar (64 ad + 77 önceki ay + 68 toplam)
     chartFit() {
       const g = this.chartGrid(); if (!g) return;
-      const w = g.clientWidth - 64 - (this.chartLegacy ? 77 : 0) - 68 - 2, n = Math.max(1, Math.min(this.chartDays.length, Math.floor((w + 1) / 41)));
+      const ph = matchMedia('(pointer:coarse)').matches, w = g.clientWidth - 132 - (this.chartLegacy ? 77 : 0) - 2, d = this.chartDays.length;
+      if (ph) { // telefon: tüm ay ve tüm kişiler tek ekranda
+        this.chartCol = ((w - (d - 1)) / d).toFixed(2) + 'px';
+        const k = this.chartGroups, rows = k.reduce((a, x) => a + x.rows.length, 0), h = g.parentElement.getBoundingClientRect().bottom - g.getBoundingClientRect().top - 2 - 34 - (k.length - 1) * 7 - rows;
+        this.chartRh = Math.max(12, Math.min(44, Math.floor(h / rows))) + 'px'; return;
+      }
+      const n = Math.max(1, Math.min(d, Math.floor((w + 1) / 41)));
       this.chartCol = ((w - (n - 1)) / n).toFixed(2) + 'px'; // Alpine :style'ı her çizimde yeniden yazar; genişlik durumda tutulur
     },
     chartScroll() {
@@ -780,10 +787,8 @@ function mesaiDefteri() {
       switch (e.type) {
         case 'pointerdown':
           if (e.button > 0) return;
-          if (e.pointerType !== 'mouse') {
-            clearTimeout(this.lpTimer);
-            this.lpTimer = setTimeout(() => { this.sel = {ar: ri, ac: ci, fr: ri, fc: ci}; this.selTouch = this.selSkip = true; navigator.vibrate?.(12); }, 450);
-          } else if (e.shiftKey && this.sel) { this.selEnd(ri, ci); this.selSkip = true; }
+          if (e.pointerType !== 'mouse') return; // seçme/kopyalama yalnız bilgisayarda
+          if (e.shiftKey && this.sel) { this.selEnd(ri, ci); this.selSkip = true; }
           else { this.selecting = true; this.selDragged = false; this.selStart = {ri, ci}; }
           return;
         case 'pointerover':
