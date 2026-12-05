@@ -61,7 +61,7 @@
 <button class=person-bar @click="modal='picker'" :aria-label="'Personel: '+(activePerson?.name||'seçilmedi')+', değiştir'"><span class=pb-av x-html="activePerson?avatar(activePerson):''"></span><span class=pb-txt><b x-text="activePerson?.name||'Personel seçin'"></b><small x-text="activePerson?(activePerson.role||''):'Takvimi görmek için dokunun'"></small></span><span class=pb-change><i class=live-dot :class=dotCls></i>Değiştir<svg x-i="chev-r"/></span></button>
 <div class=ledger-layout>
 <section class=calendar-panel>
-<div class=panel-topline><div><svg class=section-ic x-i="calendar"/><span class=section-title>TAKVİM</span></div></div><p class=cal-hint x-show=activePerson>Mesai yazmak için güne dokunun</p>
+<div class=panel-topline><div><svg class=section-ic x-i="calendar"/><span class=section-title>TAKVİM</span></div></div><div class=cal-month><button class=icon-button @click=changeMonth(-1) aria-label="Önceki ay"><svg x-i="chev-l"/></button><button class=cal-month-name @click=goCurrentMonth() title="Bu aya dön"><span x-text=monthName></span> <span class=year x-text=year></span></button><button class=icon-button @click=changeMonth(1) aria-label="Sonraki ay"><svg x-i="chev-r"/></button></div>
 <div class=calendar-wrap x-show=activePerson>
 <div class=weekday-row><template x-for="(day,i) in weekdays" :key=day><div :class="{rest:(i+1)%7===(activePerson?.restDay??0)}" x-text=day></div></template></div>
 <div class=day-grid>
@@ -75,7 +75,7 @@
 <section class="summary-card pay-card"><div class=panel-topline><div><svg class=section-ic x-i="wallet"/><span class=section-title>ÖDEME ÖZETİ</span></div><button class="btn btn-icon lock-button" x-show="hasLock(activePerson)&&!salaryLocked" @click=lockSalary() title=Kilitle><svg x-i="unlock"/></button></div>
 <div class=pin-lock x-show=salaryLocked><div class=pin-icon><svg x-i="lock"/></div><b>Maaş bilgileri gizli</b><p>Kilidi açmak için deseni çizin</p><template x-if=salaryLocked><div class=pattern-wrap><div class=pattern-pad x-bind="pad('unlock')"><svg viewBox="0 0 100 100" preserveAspectRatio=none aria-hidden=true><polyline :points="patPoints()"/></svg><template x-for="i in 9" :key=i><i :class="{on:patOn(i-1)}" :style=patDot(i-1)></i></template></div><small class=pin-error x-show=pat?.error>Desen hatalı</small></div></template></div>
 <div class=pay-body x-show=!salaryLocked>
-<div class=net-block><div class=metric-label>NET ÖDENEN</div><div class=net-value x-ref=net x-text="netSlip?money(netShown):'—'"></div><div class=net-sub><span class=status-square :class="calcError?'status-error':''"></span><span x-text="calcError?calcErrorMessage:'Maaş ve fazla mesai toplamı'"></span></div></div>
+<div class=net-block><div class=metric-label>NET ÖDENEN</div><div class=net-value x-ref=net x-text="netSlip?money(netShown):'—'"></div><div class=net-sub x-show=calcError><span class="status-square status-error"></span><span x-text=calcErrorMessage></span></div></div>
 <template x-if=netSlip><div class=slip>
 <div class=slip-sec><div class="slip-head two"><span>MAAŞ</span><span>NET</span></div>
 <div class="slip-row two"><span>Aylık maaş</span><b x-text=money(netSlip.salary)></b></div>

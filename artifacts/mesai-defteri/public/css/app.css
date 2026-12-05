@@ -635,7 +635,6 @@ h1{font-size:21px}
 .pb-change{display:flex;align-items:center;gap:6px;font:500 13px var(--sa);color:var(--m);flex-shrink:0}
 .pb-change .ic{width:18px;height:18px}
 @media (hover:hover) and (pointer:fine){.person-bar:hover{border-color:var(--lx)}}
-.cal-hint{margin:2px 0 10px;font-size:15px;color:var(--so)}
 .day-number{font-size:15px}
 .day-total{font-size:17px;font-weight:600}
 .app-menu{min-width:220px}
@@ -692,9 +691,25 @@ h1{font-size:21px}
 .pin-lock b{font-size:14px}
 .pin-lock p{font-size:12px;margin:0}
 .pattern-pad{width:min(180px,calc(100dvh - 160px))}
-.cal-hint{font-size:13px;margin:0 0 6px}
 .day-number{top:5px;left:7px;font-size:14px}
 .day-total{top:5px;bottom:auto;right:7px;font-size:14px}
 .leave-label,.special-label{left:6px;right:6px;bottom:5px;top:auto;font-size:8px;letter-spacing:0;overflow:hidden;text-overflow:clip;white-space:nowrap}}
 @media (orientation:landscape) and (max-height:540px) and (max-width:720px){.ledger-layout{grid-template-columns:minmax(0,1fr) 230px}
 .leave-label,.special-label{left:4px;right:2px}}
+
+/* Takvim üstü ay çubuğu: yalnız yatay telefonda (dikte ve bilgisayarda başlık zaten var) */
+.cal-month{display:none}
+@media (orientation:landscape) and (max-height:540px){
+.main-panel>.page-heading{display:none}
+.cal-month{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.cal-month .icon-button{width:36px;height:32px}
+.cal-month-name{font:500 17px var(--sa);color:var(--i);letter-spacing:-.01em}
+.cal-month-name .year{font:400 13px var(--mo);color:var(--di);margin-left:4px}
+.summary-column>.pay-card{padding:8px 12px}
+.net-block{padding:0 0 6px!important;gap:0!important}
+.net-value{font-size:26px!important;line-height:1.1}
+.slip-sec{padding:4px 0!important}
+.slip-row{min-height:0!important;padding:3px 0!important}
+.slip-head{padding:2px 0!important}}
+@media (orientation:landscape) and (max-height:540px){.slip-totals{display:none}}
+@media (orientation:landscape) and (max-height:540px) and (max-width:720px){.ledger-layout{grid-template-columns:minmax(0,1fr) 262px}.slip-row,.slip-row>*{font-size:12px!important}.day-total{font-size:13px!important;right:4px}.day-number{font-size:13px!important;left:5px}}
