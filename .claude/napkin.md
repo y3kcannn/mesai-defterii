@@ -14,7 +14,7 @@
 3. **[2026-12-02] Caveman mode stays on**
    Do instead: short Turkish replies, answer first, no fluff, keep technical facts. Switch off only on "normal mode".
 4. **[2026-12-02] Never touch payroll logic**
-   Do instead: leave `public/hesaplama.js` as is. sync.js and supa.js only when asked.
+   Do instead: leave `public/js/hesaplama.js` as is. sync.js and supa.js only when asked.
 5. **[2026-12-02] Test, deploy, show**
    Do instead: test → screenshots (390x844 + 1440x900, dark too) → push after approval for big UI changes.
 6. **[2026-12-02] Design taste**

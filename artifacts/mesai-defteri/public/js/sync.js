@@ -13,7 +13,7 @@ const bulut = (() => {
   const num = (v, d = 0) => Number.isFinite(+v) ? +v : d, team = t => t == 'tunel' || t == 'ofis' ? t : 'yol';
   const toRow = {
     people: p => ({
-      id: p.id, name: p.name || '', role: p.role || '', net_salary: num(p.netSalary), daily_hours: num(p.dailyHours, 7.5), rest_day: num(p.restDay), team: team(p.team), shift: [1, 2, 3].includes(+p.shift) ? +p.shift : null,
+      id: p.id, name: p.name || '', role: p.role || '', net_salary: num(p.netSalary), daily_hours: num(p.dailyHours, 7.5), rest_day: num(p.restDay), team: team(p.team),
       cumulative_tax_base: num(p.cumulativeTaxBase), start_date: p.startDate || null, leave_carry: num(p.leaveCarry), example: !!p.example, pin_hash: p.pinHash || null,
       ...(p.photo !== undefined && { photo: p.photo || null }), // fotoğrafı hiç yüklenmemiş kayıt sunucudakini silmesin
     }),
@@ -23,7 +23,7 @@ const bulut = (() => {
     people: r => ({
       id: r.id, name: r.name, role: r.role || '', netSalary: +r.net_salary, dailyHours: +r.daily_hours, restDay: +(r.rest_day ?? 0), team: team(r.team),
       cumulativeTaxBase: +r.cumulative_tax_base, startDate: r.start_date || '', leaveCarry: +(r.leave_carry ?? 0), example: !!r.example,
-      ...(r.shift && { shift: +r.shift }), ...(r.pin_hash && { pinHash: r.pin_hash }), ...(r.photo && { photo: r.photo }),
+      ...(r.pin_hash && { pinHash: r.pin_hash }), ...(r.photo && { photo: r.photo }),
     }),
     entries: r => ({ id: r.id, personId: r.person_id, date: r.date, type: r.type, hours: +r.hours, ...(r.paid_month && { paidMonth: r.paid_month }) }),
   };

@@ -77,8 +77,8 @@ write('index.html', html);
 // /tablo: şef modu aynı sayfa; base ile varlıklar kökten yüklenir
 mkdirSync(join(dist, 'tablo'));
 // kendi ana ekran ikonu ve adı
-write('tablo/index.html', [[/<head[^>]*>/, m => m + '<base href="/">'], ['manifest.webmanifest', 'manifest-tablo.webmanifest'], ['favicon-32.png', 'tablo-favicon-32.png'],
-  ['apple-touch-icon.png', 'tablo-apple-touch-icon.png'], ['apple-mobile-web-app-title content=Mesai', 'apple-mobile-web-app-title content=Tablo'], [/<title>[^<]*<\/title>/, '<title>Mesai Tablosu</title>']]
+write('tablo/index.html', [[/<head[^>]*>/, m => m + '<base href="/">'], ['manifest.webmanifest', 'manifest-tablo.webmanifest'], ['icons/favicon-32.png', 'icons/tablo-favicon-32.png'],
+  ['icons/apple-touch-icon.png', 'icons/tablo-apple-touch-icon.png'], ['apple-mobile-web-app-title content=Mesai', 'apple-mobile-web-app-title content=Tablo'], [/<title>[^<]*<\/title>/, '<title>Mesai Tablosu</title>']]
   .reduce((h, [a, b]) => { if (!(typeof a == 'string' ? h.includes(a) : a.test(h))) fail('tablo: bulunamadı ' + a); return h.replace(a, b); }, html));
 
 // sw.js: SHELL sayfanın istediği ?v='li adreslerle aynı (ilk ziyaretin önbelleği tekrar indirmeden eşleşir)
@@ -95,7 +95,7 @@ const missing = [...new Set([...[...html.matchAll(/\s(?:src|href)="\.\/([^"?#]+)
   .filter(f => !existsSync(join(dist, f)));
 if (missing.length) fail('referenced but missing in dist: ' + missing);
 
-for (const f of readdirSync(dist)) if (/(?<!\.min|^bundle)\.js$|\.css$/.test(f)) write(f, tf(read(f), f.slice(f.lastIndexOf('.') + 1), f) + '\n');
+for (const f of readdirSync(dist, { recursive: true })) if (/(?<!\.min|^bundle)\.js$|\.css$/.test(f)) write(f, tf(read(f), f.slice(f.lastIndexOf('.') + 1), f) + '\n');
 
 console.log(`built dist/ version=${version} label=${label} builtAt=${builtAt} minify=${esbuild ? 'esbuild ' + esbuild.version : 'off (esbuild not installed)'}`);
 

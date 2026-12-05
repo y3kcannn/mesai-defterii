@@ -12,7 +12,7 @@
   Cache-Control: no-cache
 # Asset names are not hashed; index.html references them with ?v=<version>,
 # and no-cache makes every load a cheap conditional request (ETag/304).
-/*.js
+/js/*
   Cache-Control: no-cache
-/*.css
+/css/*
   Cache-Control: no-cache

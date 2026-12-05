@@ -12,19 +12,19 @@
   "theme_color": "#ece5d3",
   "icons": [
     {
-      "src": "tablo-192.png",
+      "src": "icons/tablo-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "tablo-512.png",
+      "src": "icons/tablo-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "tablo-maskable-512.png",
+      "src": "icons/tablo-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

@@ -126,13 +126,12 @@ function mesaiDefteri() {
       ['rapor', 'Raporlu', 'RAPOR', 'R', 'Maaştan düşülür'], ['mazeret', 'Mazeret izni', 'MAZERET', 'M', 'Ücretli']].map(([v, label, short, mini, note]) => ({value: 'izin-' + v, label, short, mini, note})),
     entryTypes: [{value: 'normal', label: 'Normal'}, {value: 'holiday', label: 'Resmî tatil'}, {value: 'bayram', label: 'Bayram'}],
     chartTypes: [['weekday', 'Hafta içi'], ['weekend', 'Hafta tatili'], ['holiday', 'Resmî tatil'], ['bayram', 'Bayram'], ['leave', 'İzin']],
-    crews: [{id: 'yol', label: 'Yol ekibi', icon: 'i-road'}],
     themes: {light: 'Açık', dark: 'Koyu'},
     bdFx: fx('bd'),
     dlg: n => ({'x-show': `modal==='${n}'`, '@click.stop': '', 'aria-modal': 'true', role: 'dialog', 'aria-labelledby': n + '-title', ...fx('dlg')}),
     closer: {type: 'button', class: 'btn btn-icon close-button', '@click': 'closeModal()', 'aria-label': 'Kapat'},
     pad: t => ({':class': '{error:pat?.error}', '@pointerdown.prevent': `patDown($event,'${t}')`, '@pointermove.prevent': 'patMove($event)', '@pointerup': 'patUp()', '@pointercancel': 'patUp()'}),
-    rowEv: Object.fromEntries('pointerdown pointerover pointerout pointercancel contextmenu click'.split(' ').map(t => ['@' + t, 'cellEvent($event)'])),
+    rowEv: Object.fromEntries('pointerdown pointerover contextmenu click'.split(' ').map(t => ['@' + t, 'cellEvent($event)'])),
     rtCells: Array.from({length: 15}, (_, i) => `<rect class="rt-cell c${i % 4}" style="--d:${i * 40}ms" x="${38 + i % 5 * 13}" y="${53 + (i / 5 | 0) * 11}" width="11" height="9"/>`).join(''),
     avatar,
 
@@ -152,7 +151,6 @@ function mesaiDefteri() {
         });
         this.persist();
       } else { this.people = valid(P); this.entries = valid(read('mesai-defteri-entries'), e => e.personId && /^\d{4}-\d{2}-\d{2}$/.test(e.date)); }
-      const c = getItem('mesai-ekip'); if (this.crews.some(x => x.id === c)) this.crew = c;
       this.selectedId = this.preferredId();
 
       const B = bulut, flush = () => B.flush().catch(() => {}), on = (t, f) => addEventListener(t, f);
@@ -187,10 +185,8 @@ function mesaiDefteri() {
         if (e.key === 'Escape') this.sel = null;
         else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && !String(getSelection()).trim()) { e.preventDefault(); this.copySel(); }
       });
-      this.$watch('crew', () => this.$nextTick(() => this.chartFit()));
       this.$watch('chartShow', v => setItem('mesai-tablo-goster', JSON.stringify(v)), {deep: true});
       this.$watch('selectedId', id => { if (id && this.chartPrev === null) setItem('mesai-defteri-secili', id); this.calculate(); });
-      this.$watch('sel', v => { if (!v) this.selTouch = false; });
       this.$watch('month', () => { this.sel = null; this.calculate(); if (this.view === 'chart') this.chartScroll(); });
       this.$watch('year', () => this.calculate());
       this.$watch('view', v => { this.sel = null; if (v === 'chart') this.chartScroll(); });
@@ -218,17 +214,8 @@ function mesaiDefteri() {
     money: v => v == null || !Number.isFinite(Number(v)) ? '—' : moneyFmt.format(Number(v)),
     firstName: n => { const w = (n || '').trim().split(/\s+/); return w.find(x => !x.endsWith('.')) || w[0] || ''; }, // 'A. Server' → Server
 
-    get crewInfo() { return this.crews.find(c => c.id === this.crew) || this.crews[0]; },
-    crewCount(id) { return this.people.filter(p => teamOf(p) === id).length; },
     get crewPeople() { return this.people.filter(p => teamOf(p) === this.crew); },
-    get chartGroups() { return [{key: this.crew, rows: this.keep('chart', 'chartRows')}]; },
-    get chartPeople() { return this.crewPeople; },
-    setCrew(id) {
-      if (id === this.crew) return;
-      setItem('mesai-ekip', this.crew = id);
-      if (!this.crewPeople.some(p => p.id === this.selectedId)) this.selectedId = this.crewPeople[0]?.id || null;
-      this.calculate();
-    },
+
     get activePerson() { return this.people.find(p => p.id === this.selectedId) || null; },
     isLocked(p) { return this.hasLock(p) && !this.unlockedIds.includes(p.id); },
     hasLock: p => String(p?.pinHash || '').startsWith('pat:'),
@@ -296,7 +283,6 @@ function mesaiDefteri() {
     get calendarEntries() { return this.activePerson && entryIndex(this.entries).cal.get(this.monthKey)?.get(this.selectedId) || []; },
     get workEntries() { return this.monthEntries.filter(e => !isLeave(e.type)); },
     get leaveEntries() { return this.monthEntries.filter(e => isLeave(e.type)); },
-    get carryEntries() { return this.monthEntries.filter(e => e.paidMonth).sort((a, b) => a.date.localeCompare(b.date)); },
     get hasExamples() { return this.people.some(p => p.example); },
     nextMonthKey(ym) { const [y, m] = nums(ym); return ymOf(new Date(y, m, 1)); },
     monthLabel(ym) { const [y, m] = nums(ym); return AYLAR[m - 1] + ' ' + y; },
@@ -393,13 +379,13 @@ function mesaiDefteri() {
     },
     get chartRows() {
       const s = this.chartShow, key = [this.year, this.month, this.today, entryIndex(this.entries), this.flashKey, this.flashIds, s.weekday, s.weekend, s.holiday, s.bayram, s.leave];
-      for (const p of this.chartPeople) key.push(p, p.id, p.name, p.photo, p.restDay, p.dailyHours);
+      for (const p of this.crewPeople) key.push(p, p.id, p.name, p.photo, p.restDay, p.dailyHours);
       return memo('chartRows', key, () => this.buildChartRows());
     },
     buildChartRows() {
       const mk = this.monthKey, today = this.chartTodayDay, show = this.chartShow, cols = this.chartDays, {flashKey, flashIds, formatHours: fh} = this;
       const byPerson = entryIndex(this.entries).month.get(mk) || new Map(), colDay = cols.map(c => toDate(c.key).getDay());
-      return this.chartPeople.map((p, i) => {
+      return this.crewPeople.map((p, i) => {
         const rest = restOf(p), own = byPerson.get(p.id) || [], byDate = new Map(), isRest = e => toDate(e.date).getDay() === rest, flashOn = flashIds.includes(p.id);
         let carry = 0, total = 0;
         for (const e of own) {
@@ -748,7 +734,7 @@ function mesaiDefteri() {
       const ph = matchMedia('(pointer:coarse)').matches, w = g.clientWidth - 132 - (this.chartLegacy ? 77 : 0) - 2, d = this.chartDays.length;
       if (ph) { // telefon: tüm ay ve tüm kişiler tek ekranda
         this.chartCol = ((w - (d - 1)) / d).toFixed(2) + 'px';
-        const k = this.chartGroups, rows = k.reduce((a, x) => a + x.rows.length, 0), h = g.parentElement.getBoundingClientRect().bottom - g.getBoundingClientRect().top - 2 - 34 - (k.length - 1) * 7 - rows;
+        const rows = this.chartRows.length, h = g.parentElement.getBoundingClientRect().bottom - g.getBoundingClientRect().top - 2 - 34 - rows;
         this.chartRh = Math.max(12, Math.min(44, Math.floor(h / rows))) + 'px'; return;
       }
       const n = Math.max(1, Math.min(d, Math.floor((w + 1) / 41)));
@@ -764,7 +750,7 @@ function mesaiDefteri() {
     },
 
     // Tabloda Excel gibi alan seçimi
-    sel: null, selecting: false, selDragged: false, selSkip: false, selTouch: false, selStart: null, lpTimer: null,
+    sel: null, selecting: false, selDragged: false, selSkip: false, selStart: null,
     get selBox() { const s = this.sel; return s && {r0: Math.min(s.ar, s.fr), r1: Math.max(s.ar, s.fr), c0: Math.min(s.ac, s.fc), c1: Math.max(s.ac, s.fc)}; },
     get selCount() { const b = this.selBox; return b ? (b.r1 - b.r0 + 1) * (b.c1 - b.c0 + 1) : 0; },
     inSel(ri, ci) { const s = this.sel; return !!s && (ri - s.ar) * (ri - s.fr) <= 0 && (ci - s.ac) * (ci - s.fc) <= 0; },
@@ -784,14 +770,10 @@ function mesaiDefteri() {
           if (this.selDragged) return this.selEnd(ri, ci);
           this.selDragged = true; this.sel = {ar: this.selStart.ri, ac: this.selStart.ci, fr: ri, fc: ci};
           return;
-        case 'pointerout': if (this.selecting) return; // sürüklerken basılı tutma iptal edilmez
-        case 'pointercancel': return clearTimeout(this.lpTimer);
         case 'contextmenu': if (this.sel) e.preventDefault(); return;
         case 'click':
-          clearTimeout(this.lpTimer);
           if (this.selSkip) this.selSkip = false;
           else if (this.selDragged) this.selDragged = false;
-          else if (this.selTouch && this.sel) this.selEnd(ri, ci);
           else { this.sel = null; this.chartCell(r.id, c); }
       }
     },
