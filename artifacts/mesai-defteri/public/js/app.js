@@ -140,7 +140,8 @@ function mesaiDefteri() {
       // Çekmece: sola çekince açılır, parmağı izler; sağa çekince ya da dışına dokununca kapanır
       let sx = 0, sy = 0, st = 0, mode = 0, el = null, base = 1, p = 1;
       const bg = () => document.querySelector('.drawer-bg');
-      matchMedia('(orientation:portrait) and (max-width:760px)').addEventListener('change', e => { if (e.matches && this.drawer === 'chart') this.drawer = ''; });
+      const mq = matchMedia('(orientation:portrait) and (max-width:760px)'), onMq = e => { if (e.matches && this.drawer === 'chart') this.drawer = ''; };
+      mq.addEventListener ? mq.addEventListener('change', onMq) : mq.addListener?.(onMq);
       addEventListener('touchstart', e => {
         const name = this.view === 'chart' ? 'chart' : 'settings', t = e.touches[0];
         mode = (this.view === 'ledger' || this.view === 'chart') && !(this.chief && name === 'settings') && !this.modal && e.touches.length === 1 && !e.target.closest('.pattern-pad,input,select,textarea') ? 0 : -1;
@@ -155,10 +156,12 @@ function mesaiDefteri() {
         p = Math.min(1, Math.max(0, base + dx / el.offsetWidth));
         el.style.transform = `translateX(${p * 100}%)`; bg().style.opacity = 1 - p; bg().style.visibility = 'visible';
       }, {passive: true});
+      const reset = () => { if (el) el.style.transition = el.style.transform = ''; bg()?.removeAttribute('style'); };
+      addEventListener('touchcancel', () => { if (mode === 1) { mode = -1; reset(); } }, {passive: true});
       addEventListener('touchend', e => {
         if (mode !== 1) return; mode = -1;
         const v = (e.changedTouches[0].clientX - sx) / Math.max(1, e.timeStamp - st), open = v < -0.4 || (v <= 0.4 && p < 0.5);
-        el.style.transition = el.style.transform = ''; bg().removeAttribute('style');
+        reset();
         this.drawer = open ? el.dataset.d : '';
       }, {passive: true});
       const P = read('mesai-defteri-people');
