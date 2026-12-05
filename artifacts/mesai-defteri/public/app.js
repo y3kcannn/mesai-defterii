@@ -305,11 +305,11 @@ function mesaiDefteri() {
     get netSlip() {
       const p = this.activePerson, r = this.result; if (!p || !r) return null;
       const salary = Number(p.netSalary) || 0;
-      return {salary, lines: r.lines, net: r2(salary - this.unpaidDeduction + r.netTotal)};
+      return {salary, lines: r.lines, net: r.net};
     },
     get unpaidDays() { return this.leaveEntries.filter(e => e.type === 'izin-ucretsiz' || e.type === 'izin-rapor').length; },
-    get deductedDays() { const n = this.unpaidDays; return n && Math.max(0, 30 - Math.max(0, this.monthDays === 31 ? Math.min(30, 31 - n) : 30 - n)); },
-    get unpaidDeduction() { return r2((Number(this.activePerson?.netSalary) || 0) / 30 * this.deductedDays); },
+    get deductedDays() { return this.result?.deductedDays || 0; },
+    get unpaidDeduction() { return this.result?.deduction || 0; },
 
     get breakdown() {
       const p = this.activePerson; if (!p) return [];
@@ -347,7 +347,7 @@ function mesaiDefteri() {
       this.calcErrorMessage = '';
       try {
         this.result = hesapla({netSalary: Number(p.netSalary) || 0, dailyHours: dailyOf(p), restDay: restOf(p),
-          entries: this.workEntries.map(({date, type, hours, paidMonth}) => ({date, type, hours, paidMonth})), leaveDates: [...this.leaveSet(p.id)]});
+          entries: this.workEntries.map(({date, type, hours, paidMonth}) => ({date, type, hours, paidMonth})), leaveDates: [...this.leaveSet(p.id)], unpaidDays: this.unpaidDays, monthDays: this.monthDays});
       } catch (e) {
         this.result = null; this.calcError = true; this.calcErrorMessage = e instanceof Error ? e.message : 'Hesaplanamadı';
         console.error('Hesaplama hatası:', e);

@@ -11,6 +11,9 @@
 //                    çalışılan ilk 7,5 saat ödenmez (normal iş günü), aşan saatler hafta içi ×1,5
 //   Yalnız fazla     tatil günü ayrıca ödendiyse girilen saatler tek başına ×1,5 (7,5 saat eklenmez)
 //   Çakışma          hafta tatili resmî tatil/bayrama denk gelirse tatil/bayram kuralı geçerlidir
+//   Ücretsiz izin    ücretsiz izin ve raporlu günler maaştan düşülür, günü net maaş / 30;
+//                    31 çeken ayda 1 gün eksik kesilir (çalışılan gün en çok 30 sayılır)
+//   Net ödeme        net maaş − ücretsiz izin kesintisi + fazla mesai toplamı
 //   Devreden mesai   takvimdeki gün sonraki aya devredilirse kendi kurallarıyla o ayın bordrosuna girer;
 //                    takvimde olmayan saatler (tarih YYYY-AA-00) türünün katsayısıyla, bölünmeden
 //
@@ -61,7 +64,10 @@ const hesapla = (() => {
     return [{ satir: 'hafta-ici', saat, katsayi: KATSAYI.normal }];
   };
 
-  const hesap = ({ netSalary = 0, dailyHours = 7.5, restDay = 0, entries = [], leaveDates = [] }) => {
+  // Kesilen gün: 30 günlük maaştan çalışılmayan gün; 31 çeken ayda çalışılan gün en çok 30 sayılır
+  const kesilenGun = (ucretsiz, ayGunu) => ucretsiz && Math.max(0, 30 - Math.max(0, ayGunu === 31 ? Math.min(30, 31 - ucretsiz) : 30 - ucretsiz));
+
+  const hesap = ({ netSalary = 0, dailyHours = 7.5, restDay = 0, entries = [], leaveDates = [], unpaidDays = 0, monthDays = 30 }) => {
     const izinler = new Set(leaveDates);
     const gunluk = Number(dailyHours) || 7.5;
     const saatlik = (Number(netSalary) || 0) / (30 * gunluk);
@@ -79,11 +85,15 @@ const hesapla = (() => {
       .map(([key, label]) => ({ key, label, hours: yuvarla(toplam.get(key).saat), amount: yuvarla(saatlik * toplam.get(key).birim) }))
       .filter(l => l.hours > 0);
     const netTotal = yuvarla(lines.reduce((s, l) => s + l.amount, 0));
+    const maas = Number(netSalary) || 0, deductedDays = kesilenGun(unpaidDays, monthDays), deduction = yuvarla(maas / 30 * deductedDays);
     return {
       hourlyNet: yuvarla(saatlik),
       totalHours: yuvarla(lines.reduce((s, l) => s + l.hours, 0)),
       netTotal,
       lines,
+      deductedDays,
+      deduction,
+      net: yuvarla(maas - deduction + netTotal),
     };
   };
   hesap.parcala = parcala;
