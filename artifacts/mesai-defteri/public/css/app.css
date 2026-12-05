@@ -563,7 +563,7 @@ h1{font-size:21px}
 .delete-entry{margin-top:12px}}
 @media (prefers-reduced-motion:reduce){*,:before,:after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
 ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
-.rt-turn,.rt-rows path,.rt-arc,.rt-tip{animation:none!important}
+.rt-phone,.rt-lines,.rt-cell{animation:none!important}
 .live-dot.pending{opacity:1}}
 .lock-toggle{margin-right:auto}
 .lock-toggle.on{border-color:var(--ml);background:var(--mw);color:var(--mi)}
@@ -593,17 +593,20 @@ h1{font-size:21px}
 /* "Yan çevirin" animasyonu */
 .chart-rotate{display:none;min-height:calc(100dvh - var(--nh) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - max(8px,env(safe-area-inset-bottom)));flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 32px;text-align:center;color:var(--mu)}
 .chart-rotate b{margin-top:14px;color:var(--i);font-size:17px;font-weight:600;letter-spacing:-.01em}
-.rt{width:170px;height:170px;overflow:visible}
-.rt-turn{transform-box:view-box;transform-origin:80px 82px;animation:rt-turn 3.6s cubic-bezier(.65,0,.35,1) infinite}
-.rt-body{fill:var(--sr);stroke:var(--so);stroke-width:2.5}
+.rt{width:150px;height:150px;overflow:visible}
+.rt-phone,.rt-table{transform-box:view-box;transform-origin:70px 70px}
+.rt-phone{animation:rt-turn 3.2s cubic-bezier(.5,-.25,.25,1.35) infinite}
+.rt-body{fill:var(--sr);stroke:var(--so);stroke-width:2}
 .rt-scr{fill:var(--f)}
-.rt-rows path{fill:none;stroke:var(--ml);stroke-width:4;stroke-linecap:round;stroke-dasharray:3 4;animation:rt-rows 3.6s ease infinite}
-.rt-hand{fill:var(--s);stroke:var(--so);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.rt-arc,.rt-tip{fill:none;stroke:var(--m);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:110;animation:rt-arc 3.6s ease infinite}
-.rt-tip{stroke-dasharray:30}
-@keyframes rt-turn{0%,18%{transform:rotate(0)}42%,78%{transform:rotate(90deg)}92%,100%{transform:rotate(0)}}
-@keyframes rt-arc{0%{stroke-dashoffset:110;opacity:0}8%{opacity:1}30%{stroke-dashoffset:0;opacity:1}42%,100%{stroke-dashoffset:0;opacity:0}}
-@keyframes rt-rows{0%,40%{stroke-dasharray:3 4;stroke:var(--lx)}52%,76%{stroke-dasharray:1 0;stroke:var(--ml)}90%,100%{stroke-dasharray:3 4;stroke:var(--lx)}}
+.rt-lines{fill:none;stroke:var(--lx);stroke-width:3;stroke-linecap:round;animation:rt-lines 3.2s ease infinite}
+.rt-pill{fill:var(--lx)}
+.rt-cell{opacity:0;fill:var(--l);animation:rt-cell 3.2s ease infinite;animation-delay:var(--d)}
+.rt-cell.c1{fill:color-mix(in srgb,var(--m) 55%,var(--f))}
+.rt-cell.c2{fill:color-mix(in srgb,var(--v) 50%,var(--f))}
+.rt-cell.c3{fill:color-mix(in srgb,var(--a) 55%,var(--f))}
+@keyframes rt-turn{0%,16%{transform:rotate(0)}44%,84%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@keyframes rt-lines{0%,16%{opacity:1}26%,88%{opacity:0}100%{opacity:1}}
+@keyframes rt-cell{0%,40%{opacity:0;transform:translateY(3px)}47%,82%{opacity:1;transform:none}86%,100%{opacity:0}}
 @media (max-width:760px) and (orientation:portrait) and (pointer:coarse){.chart-rotate{display:flex}
 .chart-wrap{display:none}}
 @media (max-width:760px) and (min-height:541px) and (not (pointer:coarse)){.chart-wrap{height:calc(100dvh - var(--nh) - 48px - env(safe-area-inset-bottom))}}
@@ -753,3 +756,11 @@ h1{font-size:21px}
 .drawer .menu-item{min-height:44px}.drawer .chart-toggle{height:38px}
 .chart-month{margin:0 0 6px}.chart-month .icon-button{width:36px;height:30px}.chart-month .cal-month-name{font-size:16px}}
 .main-panel,.workspace,.app-shell{overscroll-behavior-x:none}
+
+/* Ayar simgeleri: renkli yumuşak kutucuk */
+.mi-ic{display:inline-grid;place-items:center;width:32px;height:32px;flex-shrink:0;border-radius:9px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,var(--s))}
+.mi-ic .ic{width:18px;height:18px;stroke-width:1.9}
+.t-izin{--c:#3f8a5a}.t-cal-back{--c:var(--m)}.t-list{--c:#b07a1e}.t-grid{--c:var(--v)}.t-id{--c:#2f8584}.t-moon{--c:var(--mu)}
+html[data-theme=dark] .t-izin{--c:#79c08f}html[data-theme=dark] .t-list{--c:#dcb06a}html[data-theme=dark] .t-id{--c:#7cc2c1}
+.menu-item:has(.mi-ic){gap:12px}
+.app-menu .mi-ic{width:28px;height:28px;border-radius:8px}.app-menu .mi-ic .ic{width:16px;height:16px}

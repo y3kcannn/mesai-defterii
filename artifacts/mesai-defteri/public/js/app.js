@@ -132,6 +132,7 @@ function mesaiDefteri() {
     closer: {type: 'button', class: 'btn btn-icon close-button', '@click': 'closeModal()', 'aria-label': 'Kapat'},
     pad: t => ({':class': '{error:pat?.error}', '@pointerdown.prevent': `patDown($event,'${t}')`, '@pointermove.prevent': 'patMove($event)', '@pointerup': 'patUp()', '@pointercancel': 'patUp()'}),
     rowEv: Object.fromEntries('pointerdown pointerover contextmenu click'.split(' ').map(t => ['@' + t, 'cellEvent($event)'])),
+    rtCells: Array.from({length: 15}, (_, i) => `<rect class="rt-cell c${i % 4}" style="--d:${i * 15}ms" x="${38 + i % 5 * 13}" y="${53 + (i / 5 | 0) * 11}" width="11" height="9"/>`).join(''),
     avatar,
 
     init() {
