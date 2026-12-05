@@ -48,6 +48,26 @@ const holidayOf = date => relHol[date] || fixedHol[date.slice(5)] || null,
   holType = date => { const h = holidayOf(date)?.[0]; return h === 'bayram' ? 'bayram' : h ? 'holiday' : ''; };
 
 // Haritacı avatarı (id'den türetilir)
+// Dokunma sesleri: dosya yok, WebAudio ile kısa sentez sesler
+const sfx = (() => {
+  let ctx;
+  const tone = (f1, f2, dur, vol, type = 'sine') => {
+    try {
+      ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+      o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch {}
+  };
+  return {
+    tap: () => tone(1500, 700, 0.04, 0.09, 'triangle'),
+    open: () => { tone(420, 840, 0.14, 0.06); },
+    close: () => { tone(760, 380, 0.12, 0.06); },
+    page: () => { tone(600, 900, 0.07, 0.05); setTimeout(() => tone(900, 1200, 0.06, 0.04), 55); },
+  };
+})();
 const avatarCache = new Map();
 const avatar = (p, size = '') => {
   if (p?.photo) return `<span class="avatar photo ${size}" aria-hidden="true"><img src="${p.photo}" alt="" decoding="async"></span>`;
@@ -114,7 +134,7 @@ function mesaiDefteri() {
   };
 
   return {
-    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', chartRh: '', appMenu: false, from: 'ledger', drawer: '', staffBack: false, view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
+    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', chartRh: '', appMenu: false, from: 'ledger', drawer: '', staffBack: false, sound: getItem('mesai-ses') !== '0', view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
     pat: null, patFirst: '', patMsg: '', newPattern: '', theme: document.documentElement?.dataset.theme || 'light', netShown: 0, year: new Date().getFullYear(), month: new Date().getMonth(),
     result: null, calcError: false, calcErrorMessage: '', modal: '', editingEntry: null, editingPerson: null,
     entryForm: {day: 1, ym: '', carry: false, mode: 'work', type: 'normal', hours: 2, hoursText: '2'}, hourPresets: [.5, 1, 1.5, 2, 3, 4],
@@ -137,6 +157,10 @@ function mesaiDefteri() {
 
     init() {
       document.addEventListener('touchstart', () => {}, {passive: true}); // iOS :active için
+      document.addEventListener('pointerdown', e => { if (this.sound && e.target.closest('button,.day-cell,.cg-cell,select,input[type=date]')) sfx.tap(); }, {passive: true});
+      this.$watch('drawer', (v, o) => { if (this.sound && !!v !== !!o) (v ? sfx.open : sfx.close)(); });
+      this.$watch('modal', (v, o) => { if (this.sound && !!v !== !!o) (v ? sfx.open : sfx.close)(); });
+      this.$watch('view', () => { if (this.sound) sfx.page(); });
       // Çekmece: sola çekince açılır, parmağı izler; sağa çekince ya da dışına dokununca kapanır
       let sx = 0, sy = 0, st = 0, mode = 0, el = null, base = 1, p = 1;
       const bg = () => document.querySelector('.drawer-bg');
@@ -609,7 +633,7 @@ function mesaiDefteri() {
 
     // ── Personel ──
     go(v) { this.from = this.drawer ? 'settings' : 'ledger'; this.drawer = ''; this.view = v; },
-    back() { this.view = 'ledger'; if (this.from === 'settings') this.drawer = 'settings'; this.from = 'ledger'; },
+    back() { this.view = 'ledger'; this.from = 'ledger'; },
     selectPerson(id) { if (CHIEF) return; this.selectedId = id; this.view = 'ledger'; },
     openPersonForm(person = null) {
       this.editingPerson = person; this.removePin = this.lockOpen = false; this.patReset();
@@ -854,6 +878,7 @@ function mesaiDefteri() {
       } catch (e) { console.error('Eşitleme hatası:', e); }
     },
 
+    toggleSound() { this.sound = !this.sound; setItem('mesai-ses', this.sound ? '1' : '0'); if (this.sound) sfx.tap(); },
     openStaff() { this.staffBack = true; this.modal = 'staff'; },
     closeModal() {
       if (this.chartPrev !== null) { this.selectedId = this.chartPrev; this.chartPrev = null; }
