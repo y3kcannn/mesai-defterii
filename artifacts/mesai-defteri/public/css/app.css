@@ -777,3 +777,4 @@ html[data-theme=dark] .rt-body{fill:var(--s3);stroke:var(--t)}
 html[data-theme=dark] .rt-scr{fill:var(--s2)}
 html[data-theme=dark] .rt-cell{fill:var(--lx)}
 .manage-intro{justify-content:flex-end;gap:12px}
+.cg-head>.cg-name{font:600 12px var(--sa);color:var(--t);letter-spacing:0;text-transform:none}@media (pointer:coarse){.cg-head>.cg-name{font-size:10px}}
