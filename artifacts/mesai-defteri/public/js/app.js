@@ -137,6 +137,10 @@ function mesaiDefteri() {
 
     init() {
       document.addEventListener('touchstart', () => {}, {passive: true}); // iOS :active için
+      // Sola kaydırınca ayarlar açılır, sağa kaydırınca kapanır
+      let sx = 0, sy = 0, ok = false;
+      addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; ok = !this.chief && this.view === 'ledger' && !this.modal && e.touches.length === 1 && !e.target.closest('.pattern-pad,input,select,textarea'); }, {passive: true});
+      addEventListener('touchend', e => { if (!ok) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) this.appMenu = dx < 0; }, {passive: true});
       const P = read('mesai-defteri-people');
       if (P === null) { // örnek veri: gün + tür (normal/holiday/bayram) + saat
         const pre = ymOf(new Date()) + '-', T = {n: 'normal', h: 'holiday', b: 'bayram'};
