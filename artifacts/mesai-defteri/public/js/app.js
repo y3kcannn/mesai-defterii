@@ -114,7 +114,7 @@ function mesaiDefteri() {
   };
 
   return {
-    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', chartRh: '', appMenu: false, view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
+    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', chartRh: '', appMenu: false, from: 'ledger', view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
     pat: null, patFirst: '', patMsg: '', newPattern: '', theme: document.documentElement?.dataset.theme || 'light', netShown: 0, year: new Date().getFullYear(), month: new Date().getMonth(),
     result: null, calcError: false, calcErrorMessage: '', modal: '', editingEntry: null, editingPerson: null,
     entryForm: {day: 1, ym: '', carry: false, mode: 'work', type: 'normal', hours: 2, hoursText: '2'}, hourPresets: [.5, 1, 1.5, 2, 3, 4],
@@ -139,8 +139,8 @@ function mesaiDefteri() {
       document.addEventListener('touchstart', () => {}, {passive: true}); // iOS :active için
       // Sola kaydırınca ayarlar açılır, sağa kaydırınca kapanır
       let sx = 0, sy = 0, ok = false;
-      addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; ok = !this.chief && this.view === 'ledger' && !this.modal && e.touches.length === 1 && !e.target.closest('.pattern-pad,input,select,textarea'); }, {passive: true});
-      addEventListener('touchend', e => { if (!ok) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) this.appMenu = dx < 0; }, {passive: true});
+      addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; ok = !this.chief && (this.view === 'ledger' || this.view === 'settings') && !this.modal && e.touches.length === 1 && !e.target.closest('.pattern-pad,input,select,textarea'); }, {passive: true});
+      addEventListener('touchend', e => { if (!ok) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) this.view = dx < 0 ? 'settings' : 'ledger'; }, {passive: true});
       const P = read('mesai-defteri-people');
       if (P === null) { // örnek veri: gün + tür (normal/holiday/bayram) + saat
         const pre = ymOf(new Date()) + '-', T = {n: 'normal', h: 'holiday', b: 'bayram'};

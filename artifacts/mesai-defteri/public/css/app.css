@@ -699,7 +699,7 @@ h1{font-size:21px}
 
 /* Takvim üstü ay çubuğu: yalnız yatay telefonda (dikte ve bilgisayarda başlık zaten var) */
 @media (orientation:landscape) and (max-height:540px){
-.main-panel>.page-heading{display:none}
+
 .cal-month{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
 .cal-month .icon-button{width:36px;height:32px}
 .cal-month-name{font:500 17px var(--sa);color:var(--i);letter-spacing:-.01em}
@@ -731,21 +731,14 @@ h1{font-size:21px}
 @media (orientation:landscape) and (max-height:540px){.top-row{margin:0}}
 .top-row .app-menu{right:8px}
 
-/* Ayarlar: bilgisayarda açılır menü, dokunmatikte sola kaydırınca açılan tam sayfa */
-.menu-head{display:none}
+/* Ayarlar: bilgisayarda açılır menü; dokunmatikte sola kaydırınca açılan ayrı sayfa */
 .top-row{animation:none}
 .menu-in{transition:opacity .15s var(--e),transform .15s var(--e);transform-origin:top right}
 .menu-out{transition:opacity .12s var(--e),transform .12s var(--e);transform-origin:top right}
 .menu-from{opacity:0;transform:scale(.97)}
 .menu-to{opacity:1;transform:none}
-@media (pointer:coarse){
-.settings-btn{display:none!important}
-.top-row{margin-top:14px}
-.top-row .app-menu{position:fixed;inset:0;z-index:60;width:auto;min-width:0;gap:10px;padding:calc(env(safe-area-inset-top) + 20px) max(var(--sx),env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(var(--sx),env(safe-area-inset-left));background:var(--bg);border:0;box-shadow:none;overflow-y:auto;overscroll-behavior:contain}
-.top-row .app-menu .menu-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.top-row .app-menu .menu-head h1{font-size:30px}
-.top-row .app-menu .menu-item{min-height:56px;font-size:17px}
-.menu-in{transition:transform .28s var(--e)}.menu-out{transition:transform .2s var(--e)}
-.menu-from{opacity:1;transform:translateX(100%)}}
-@media (orientation:landscape) and (max-height:540px){.top-row{margin:0!important}.top-row .app-menu{display:grid;grid-template-columns:1fr 1fr;align-content:start}.top-row .app-menu .menu-head{grid-column:1/-1}}
+.settings-list{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.settings-list .menu-item{min-height:56px;font-size:17px;background:var(--s);border:1px solid var(--l)}
+@media (pointer:coarse){.settings-btn{display:none!important}.top-row{margin-top:14px}}
+@media (orientation:landscape) and (max-height:540px){.top-row{margin:0!important}.settings-list{display:grid;grid-template-columns:1fr 1fr}}
 .main-panel,.workspace,.app-shell{overscroll-behavior-x:none}
