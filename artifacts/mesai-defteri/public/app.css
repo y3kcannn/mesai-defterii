@@ -1,5 +1,4 @@
-/* Mesai Defteri. Renk: mavi=mesai/seçili · hardal=resmî tatil/bekleyen · kiremit=bayram/tehlike · lavanta=hafta tatili · gri tarama=izin.
-   Değişkenler: s=yüzey f=alan l=çizgi i/t/so/mu/di/fa=metin m=mavi a=hardal r=kiremit v=lavanta; th/tw/ts/tf=dolgu oranları */
+/* Mesai Defteri — yerleşim ve bileşenler. Renk, yazı tipi, gölge ve ölçü değişkenleri tema.css'te. */
 @layer base{
 *,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans",Arial,sans-serif;-webkit-tap-highlight-color:#0000}
@@ -20,50 +19,6 @@ button{appearance:button}
 ::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}
 [hidden]:where(:not([hidden=until-found])){display:none!important}
 }
-:root{color-scheme:light;--e:cubic-bezier(.23,1,.32,1);
---bg:#ece5d3;--s:#f5efe1;--s2:#efe8d7;--s3:#e5dcc7;--sr:#f7f2e6;--f:#f0e9d9;--cb:#fffaeb00;
---th:8%;--tw:14%;--ts:22%;--tf:26%;
---l:#d6ccb4;--ls:#e0d7c2;--gr:#d9cfb8;--lf:#cdc2a8;--lx:#b9ad92;--lh:#8a8270;
---i:#2a2721;--t:#322f28;--so:#45413a;--mu:#5c574c;--di:#766f62;--fa:#a1988a;
---m:#335989;--mi:#20436e;--mm:#627c9e;--ms:#7595bd;--ml:#a5b9d4;--me:#c1cfe2;--mw:#dbe6f3;--mw2:#cbd9ec;--om:#f7f2e6;
---a:#b58a3a;--hi:#744c0e;--hl:#d9c099;
---r:#b35537;--ri:#853021;--rl:#e1b1a2;
---v:#7d5c92;--vi:#5d3d70;--li:#5c574c;
---a1:#739f7c;--a2:#9b80ab;--a3:#bf9f6a;--a4:#bc7964;--a5:#6b90b6;--a6:#659e9e;
---bk:rgba(40,32,18,.3);--nb:rgba(231,223,205,.96);--f0:#ece5d300;--ob:rgba(90,70,30,.045);
---e1:0 1px 1px rgba(80,60,20,.05),0 8px 20px -12px rgba(80,60,20,.28);
---e2:0 2px 4px rgba(80,60,20,.06),0 28px 60px -24px rgba(80,60,20,.42);
---be:0 1px 0 rgba(80,60,20,.08);--fi:inset 0 1px 0 rgba(80,60,20,.05);
---mo:'DM Mono',ui-monospace,monospace;--sa:'Manrope',system-ui,sans-serif;--op:#f5efe1;
---p:18px;--sx:30px;--nh:0px;--c:33px;
---tb:color-mix(in srgb,var(--m) var(--th),#0000);
---wb:color-mix(in srgb,var(--ms) var(--ts),#0000);
---hb:color-mix(in srgb,var(--a) var(--tw),#0000);
---hh:color-mix(in srgb,var(--a) var(--th),#0000);
---wh:color-mix(in srgb,var(--a) var(--ts),#0000);
---bb:color-mix(in srgb,var(--r) var(--tw),#0000);
---wr:color-mix(in srgb,var(--r) var(--ts),#0000);
---vb:color-mix(in srgb,var(--v) var(--tw),#0000);
---vd:color-mix(in srgb,var(--v) var(--th),#0000);
---lb:color-mix(in srgb,var(--mu) var(--tw),#0000);
---lt:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--mu) 13%,#0000) 0 1px,#0000 1px 7px);
---ut:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--r) 17%,#0000) 0 1px,#0000 1px 7px);
---mr:color-mix(in srgb,var(--m) 15%,#0000);--rr:color-mix(in srgb,var(--r) 15%,#0000)}
-html[data-theme=dark]{color-scheme:dark;
---bg:#1d1b17;--s:#25221d;--s2:#2a2721;--s3:#312d26;--sr:#2a2721;--f:#201e1a;--cb:rgba(255,245,220,.01);
---th:6%;--tw:11%;--ts:18%;--tf:22%;
---l:#3a362e;--ls:#2f2b25;--gr:#36322a;--lf:#423d34;--lx:#4f493e;
---i:#ede6d4;--t:#e2dbc9;--so:#cfc7b4;--mu:#b9b19e;--di:#988f7c;--fa:#6f685a;
---m:#91b4e1;--mi:#b6d0f2;--mm:#9eb3ce;--ms:#81a1ca;--ml:#516b8b;--me:#3a4e68;--mw:#1e2733;--mw2:#243142;--om:#1d1b17;
---a:#dcb87a;--hi:#e9cd9d;--hl:#846e49;
---r:#db8e76;--ri:#f3b2a4;--rl:#8c5b4b;
---v:#bc9dd0;--vi:#dbc3eb;--li:#cfc7b4;
---a1:#90b697;--a2:#b19ac0;--a3:#cfb384;--a4:#cc9685;--a5:#88a8c9;--a6:#86b5b4;
---bk:rgba(8,6,3,.62);--nb:rgba(27,25,21,.96);--f0:#1d1b1700;--ob:rgba(0,0,0,.2);
---e1:0 1px 1px rgba(0,0,0,.25),0 10px 24px -14px rgba(0,0,0,.6);
---e2:0 28px 70px -20px rgba(0,0,0,.75);
---be:none;--fi:inset 0 1px 0 rgba(0,0,0,.2);--op:#1d1b17}
-@media (pointer:coarse){:root{--c:36px}}
 *{scrollbar-width:none}
 ::-webkit-scrollbar{display:none;width:0;height:0}
 html{min-width:320px;text-size-adjust:100%}

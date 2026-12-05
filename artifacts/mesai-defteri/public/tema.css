@@ -1,0 +1,174 @@
+/* Mesai Defteri — görünüş (tema) dosyası
+   Renkler, yazı tipleri, gölgeler ve ölçüler burada. Görünüşü değiştirmek için yalnız bu dosyayla oynayın;
+   yerleşim ve bileşenler app.css'te, bu değişkenleri kullanır.
+   Açık tema :root, koyu tema html[data-theme=dark] bloğunda. */
+
+/* ── Açık tema ── */
+:root{
+  /* Genel */
+  color-scheme:light;
+  --e:cubic-bezier(.23,1,.32,1);
+  /* Zemin ve yüzeyler (sayfa, kartlar, alanlar) */
+  --bg:#ece5d3;
+  --s:#f5efe1;
+  --s2:#efe8d7;
+  --s3:#e5dcc7;
+  --sr:#f7f2e6;
+  --f:#f0e9d9;
+  --cb:#fffaeb00;
+  --op:#f5efe1;
+  --f0:#ece5d300;
+  --nb:rgba(231,223,205,.96);
+  /* Çizgiler ve kenarlar */
+  --l:#d6ccb4;
+  --ls:#e0d7c2;
+  --gr:#d9cfb8;
+  --lf:#cdc2a8;
+  --lx:#b9ad92;
+  --lh:#8a8270;
+  /* Yazı renkleri (koyudan açığa) */
+  --i:#2a2721;
+  --t:#322f28;
+  --so:#45413a;
+  --mu:#5c574c;
+  --di:#766f62;
+  --fa:#a1988a;
+  --li:#5c574c;
+  /* Mavi: mesai günleri ve seçili öğeler */
+  --m:#335989;
+  --mi:#20436e;
+  --mm:#627c9e;
+  --ms:#7595bd;
+  --ml:#a5b9d4;
+  --me:#c1cfe2;
+  --mw:#dbe6f3;
+  --mw2:#cbd9ec;
+  --om:#f7f2e6;
+  /* Hardal: resmî tatil */
+  --a:#b58a3a;
+  --hi:#744c0e;
+  --hl:#d9c099;
+  /* Kiremit: bayram, ücretsiz izin, sil/tehlike */
+  --r:#b35537;
+  --ri:#853021;
+  --rl:#e1b1a2;
+  /* Lavanta: hafta tatili */
+  --v:#7d5c92;
+  --vi:#5d3d70;
+  /* Kişi baş harfi renkleri */
+  --a1:#739f7c;
+  --a2:#9b80ab;
+  --a3:#bf9f6a;
+  --a4:#bc7964;
+  --a5:#6b90b6;
+  --a6:#659e9e;
+  /* Takvim dolgu yoğunluğu (yüzde) */
+  --th:8%;
+  --tw:14%;
+  --ts:22%;
+  --tf:26%;
+  /* Gölgeler ve arka perde */
+  --bk:rgba(40,32,18,.3);
+  --ob:rgba(90,70,30,.045);
+  --e1:0 1px 1px rgba(80,60,20,.05),0 8px 20px -12px rgba(80,60,20,.28);
+  --e2:0 2px 4px rgba(80,60,20,.06),0 28px 60px -24px rgba(80,60,20,.42);
+  --be:0 1px 0 rgba(80,60,20,.08);
+  --fi:inset 0 1px 0 rgba(80,60,20,.05);
+  /* Yazı tipleri (Google Fonts bağlantısı index.html başında) */
+  --sa:'Manrope',system-ui,sans-serif;
+  --mo:'DM Mono',ui-monospace,monospace;
+  /* Ölçüler: kenar boşluğu, düğme yüksekliği */
+  --p:18px;
+  --sx:30px;
+  --nh:0px;
+  --c:33px;
+  /* Hesaplanan dolgular: yukarıdaki renklerden üretilir, genelde dokunmayın */
+  --tb:color-mix(in srgb,var(--m) var(--th),#0000);
+  --wb:color-mix(in srgb,var(--ms) var(--ts),#0000);
+  --hb:color-mix(in srgb,var(--a) var(--tw),#0000);
+  --hh:color-mix(in srgb,var(--a) var(--th),#0000);
+  --wh:color-mix(in srgb,var(--a) var(--ts),#0000);
+  --bb:color-mix(in srgb,var(--r) var(--tw),#0000);
+  --wr:color-mix(in srgb,var(--r) var(--ts),#0000);
+  --vb:color-mix(in srgb,var(--v) var(--tw),#0000);
+  --vd:color-mix(in srgb,var(--v) var(--th),#0000);
+  --lb:color-mix(in srgb,var(--mu) var(--tw),#0000);
+  --lt:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--mu) 13%,#0000) 0 1px,#0000 1px 7px);
+  --ut:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--r) 17%,#0000) 0 1px,#0000 1px 7px);
+  --mr:color-mix(in srgb,var(--m) 15%,#0000);
+  --rr:color-mix(in srgb,var(--r) 15%,#0000);
+}
+
+/* ── Koyu tema ── */
+html[data-theme=dark]{
+  /* Genel */
+  color-scheme:dark;
+  /* Zemin ve yüzeyler (sayfa, kartlar, alanlar) */
+  --bg:#1d1b17;
+  --s:#25221d;
+  --s2:#2a2721;
+  --s3:#312d26;
+  --sr:#2a2721;
+  --f:#201e1a;
+  --cb:rgba(255,245,220,.01);
+  --op:#1d1b17;
+  --f0:#1d1b1700;
+  --nb:rgba(27,25,21,.96);
+  /* Çizgiler ve kenarlar */
+  --l:#3a362e;
+  --ls:#2f2b25;
+  --gr:#36322a;
+  --lf:#423d34;
+  --lx:#4f493e;
+  /* Yazı renkleri (koyudan açığa) */
+  --i:#ede6d4;
+  --t:#e2dbc9;
+  --so:#cfc7b4;
+  --mu:#b9b19e;
+  --di:#988f7c;
+  --fa:#6f685a;
+  --li:#cfc7b4;
+  /* Mavi: mesai günleri ve seçili öğeler */
+  --m:#91b4e1;
+  --mi:#b6d0f2;
+  --mm:#9eb3ce;
+  --ms:#81a1ca;
+  --ml:#516b8b;
+  --me:#3a4e68;
+  --mw:#1e2733;
+  --mw2:#243142;
+  --om:#1d1b17;
+  /* Hardal: resmî tatil */
+  --a:#dcb87a;
+  --hi:#e9cd9d;
+  --hl:#846e49;
+  /* Kiremit: bayram, ücretsiz izin, sil/tehlike */
+  --r:#db8e76;
+  --ri:#f3b2a4;
+  --rl:#8c5b4b;
+  /* Lavanta: hafta tatili */
+  --v:#bc9dd0;
+  --vi:#dbc3eb;
+  /* Kişi baş harfi renkleri */
+  --a1:#90b697;
+  --a2:#b19ac0;
+  --a3:#cfb384;
+  --a4:#cc9685;
+  --a5:#88a8c9;
+  --a6:#86b5b4;
+  /* Takvim dolgu yoğunluğu (yüzde) */
+  --th:6%;
+  --tw:11%;
+  --ts:18%;
+  --tf:22%;
+  /* Gölgeler ve arka perde */
+  --bk:rgba(8,6,3,.62);
+  --ob:rgba(0,0,0,.2);
+  --e1:0 1px 1px rgba(0,0,0,.25),0 10px 24px -14px rgba(0,0,0,.6);
+  --e2:0 28px 70px -20px rgba(0,0,0,.75);
+  --be:none;
+  --fi:inset 0 1px 0 rgba(0,0,0,.2);
+}
+
+/* Dokunmatik ekranda düğme yüksekliği */
+@media (pointer:coarse){:root{--c:36px}}
