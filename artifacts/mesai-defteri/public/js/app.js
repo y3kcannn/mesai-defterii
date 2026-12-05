@@ -140,10 +140,12 @@ function mesaiDefteri() {
       // Çekmece: sola çekince açılır, parmağı izler; sağa çekince ya da dışına dokununca kapanır
       let sx = 0, sy = 0, st = 0, mode = 0, el = null, base = 1, p = 1;
       const bg = () => document.querySelector('.drawer-bg');
+      matchMedia('(orientation:portrait) and (max-width:760px)').addEventListener('change', e => { if (e.matches && this.drawer === 'chart') this.drawer = ''; });
       addEventListener('touchstart', e => {
         const name = this.view === 'chart' ? 'chart' : 'settings', t = e.touches[0];
         mode = (this.view === 'ledger' || this.view === 'chart') && !(this.chief && name === 'settings') && !this.modal && e.touches.length === 1 && !e.target.closest('.pattern-pad,input,select,textarea') ? 0 : -1;
         if (this.drawer && this.drawer !== name) mode = -1;
+        if (name === 'chart' && matchMedia('(orientation:portrait) and (max-width:760px)').matches) mode = -1; // dik ekranda çizelge yok, ayarı da yok
         el = document.querySelector(`.drawer[data-d=${name}]`); base = this.drawer === name ? 0 : 1; sx = t.clientX; sy = t.clientY; st = e.timeStamp;
       }, {passive: true});
       addEventListener('touchmove', e => {

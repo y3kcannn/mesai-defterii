@@ -764,3 +764,11 @@ h1{font-size:21px}
 html[data-theme=dark] .t-izin{--c:#79c08f}html[data-theme=dark] .t-list{--c:#dcb06a}html[data-theme=dark] .t-id{--c:#7cc2c1}
 .menu-item:has(.mi-ic){gap:12px}
 .app-menu .mi-ic{width:28px;height:28px;border-radius:8px}.app-menu .mi-ic .ic{width:16px;height:16px}
+
+/* Çizelge çekmecesi dar ve sıkı */
+.drawer[data-d=chart]{width:min(250px,70vw);gap:6px}
+.drawer[data-d=chart] .drawer-title{font-size:20px;margin:0}
+.drawer[data-d=chart] .chart-toggle{height:36px;font-size:14px}
+.drawer[data-d=chart] .drawer-back{min-height:40px;font-size:14px}
+@media (orientation:landscape) and (max-height:540px){.drawer[data-d=chart]{width:220px;padding:12px 12px calc(env(safe-area-inset-bottom) + 10px) 12px;gap:4px}.drawer[data-d=chart] .chart-toggle{height:32px;font-size:13px}.drawer[data-d=chart] .drawer-toggles{gap:4px}.drawer[data-d=chart] .drawer-title{font-size:17px}.drawer[data-d=chart] .drawer-back{min-height:34px;font-size:13px}}
+@media (orientation:portrait) and (max-width:760px){.drawer[data-d=chart]{display:none}}
