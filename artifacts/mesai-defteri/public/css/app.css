@@ -698,7 +698,6 @@ h1{font-size:21px}
 .leave-label,.special-label{left:4px;right:2px}}
 
 /* Takvim üstü ay çubuğu: yalnız yatay telefonda (dikte ve bilgisayarda başlık zaten var) */
-.cal-month{display:none}
 @media (orientation:landscape) and (max-height:540px){
 .main-panel>.page-heading{display:none}
 .cal-month{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
@@ -718,3 +717,16 @@ h1{font-size:21px}
 .pin-lock p{font-weight:500;color:var(--so)}
 .pattern-pad i{width:14px;height:14px;margin:-7px 0 0 -7px;opacity:1}
 @media (orientation:landscape) and (max-height:540px){.summary-column>.pay-card:has(.pin-lock:not([style*="none"])){display:flex;flex-direction:column}.pin-lock{flex:1;justify-content:center;padding:0;gap:12px}.pin-lock p{font-size:13px}}
+
+/* Üst satır: kişi çubuğu + sade ayarlar düğmesi; ay adı takvimin içinde */
+.top-row{display:flex;margin:34px 0 10px;position:relative;z-index:20}
+.top-row>.person-bar{flex:1;min-width:0;margin:0!important}
+.top-row>.chart-set{position:absolute;right:-8px;top:-38px}
+.settings-btn{border-color:#0000!important;background:#0000!important;box-shadow:none!important;color:var(--di);width:36px;height:34px}
+.settings-btn:hover,.settings-btn.on{color:var(--i)}
+.calendar-panel>.panel-topline{display:none}
+.cal-month{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.cal-month-name{font:500 20px var(--sa);color:var(--i);letter-spacing:-.01em}
+.cal-month-name .year{font:400 14px var(--mo);color:var(--di);margin-left:4px}
+@media (orientation:landscape) and (max-height:540px){.top-row{display:none}}
+.top-row .app-menu{right:8px}
