@@ -563,7 +563,7 @@ h1{font-size:21px}
 .delete-entry{margin-top:12px}}
 @media (prefers-reduced-motion:reduce){*,:before,:after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
 ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
-.rt-phone,.rt-lines,.rt-cell{animation:none!important}
+.rt-turn,.rt-rows path,.rt-arc,.rt-tip{animation:none!important}
 .live-dot.pending{opacity:1}}
 .lock-toggle{margin-right:auto}
 .lock-toggle.on{border-color:var(--ml);background:var(--mw);color:var(--mi)}
@@ -593,21 +593,17 @@ h1{font-size:21px}
 /* "Yan çevirin" animasyonu */
 .chart-rotate{display:none;min-height:calc(100dvh - var(--nh) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - max(8px,env(safe-area-inset-bottom)));flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 32px;text-align:center;color:var(--mu)}
 .chart-rotate b{margin-top:14px;color:var(--i);font-size:17px;font-weight:600;letter-spacing:-.01em}
-.chart-rotate p{max-width:240px;font-size:13px}
-.rt{width:150px;height:150px;overflow:visible}
-.rt-phone,.rt-table{transform-box:view-box;transform-origin:70px 70px}
-.rt-phone{animation:rt-turn 3.2s cubic-bezier(.5,-.25,.25,1.35) infinite}
-.rt-body{fill:var(--sr);stroke:var(--so);stroke-width:2}
+.rt{width:170px;height:170px;overflow:visible}
+.rt-turn{transform-box:view-box;transform-origin:80px 82px;animation:rt-turn 3.6s cubic-bezier(.65,0,.35,1) infinite}
+.rt-body{fill:var(--sr);stroke:var(--so);stroke-width:2.5}
 .rt-scr{fill:var(--f)}
-.rt-lines{fill:none;stroke:var(--lx);stroke-width:3;stroke-linecap:round;animation:rt-lines 3.2s ease infinite}
-.rt-pill{fill:var(--lx)}
-.rt-cell{opacity:0;fill:var(--l);animation:rt-cell 3.2s ease infinite;animation-delay:var(--d)}
-.rt-cell.c1{fill:color-mix(in srgb,var(--m) 55%,var(--f))}
-.rt-cell.c2{fill:color-mix(in srgb,var(--v) 50%,var(--f))}
-.rt-cell.c3{fill:color-mix(in srgb,var(--a) 55%,var(--f))}
-@keyframes rt-turn{0%,16%{transform:rotate(0)}44%,84%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
-@keyframes rt-lines{0%,30%{opacity:1}40%,88%{opacity:0}100%{opacity:1}}
-@keyframes rt-cell{0%,44%{opacity:0;transform:translateY(3px)}54%,82%{opacity:1;transform:none}92%,100%{opacity:0}}
+.rt-rows path{fill:none;stroke:var(--ml);stroke-width:4;stroke-linecap:round;stroke-dasharray:3 4;animation:rt-rows 3.6s ease infinite}
+.rt-hand{fill:var(--s);stroke:var(--so);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.rt-arc,.rt-tip{fill:none;stroke:var(--m);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:110;animation:rt-arc 3.6s ease infinite}
+.rt-tip{stroke-dasharray:30}
+@keyframes rt-turn{0%,18%{transform:rotate(0)}42%,78%{transform:rotate(90deg)}92%,100%{transform:rotate(0)}}
+@keyframes rt-arc{0%{stroke-dashoffset:110;opacity:0}8%{opacity:1}30%{stroke-dashoffset:0;opacity:1}42%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes rt-rows{0%,40%{stroke-dasharray:3 4;stroke:var(--lx)}52%,76%{stroke-dasharray:1 0;stroke:var(--ml)}90%,100%{stroke-dasharray:3 4;stroke:var(--lx)}}
 @media (max-width:760px) and (orientation:portrait) and (pointer:coarse){.chart-rotate{display:flex}
 .chart-wrap{display:none}}
 @media (max-width:760px) and (min-height:541px) and (not (pointer:coarse)){.chart-wrap{height:calc(100dvh - var(--nh) - 48px - env(safe-area-inset-bottom))}}
@@ -731,14 +727,29 @@ h1{font-size:21px}
 @media (orientation:landscape) and (max-height:540px){.top-row{margin:0}}
 .top-row .app-menu{right:8px}
 
-/* Ayarlar: bilgisayarda açılır menü; dokunmatikte sola kaydırınca açılan ayrı sayfa */
-.top-row{animation:none}
+/* Ayarlar: bilgisayarda açılır menü; dokunmatikte sağdan çekilen çekmece */
+.top-row{animation:none;z-index:15}
 .menu-in{transition:opacity .15s var(--e),transform .15s var(--e);transform-origin:top right}
 .menu-out{transition:opacity .12s var(--e),transform .12s var(--e);transform-origin:top right}
 .menu-from{opacity:0;transform:scale(.97)}
 .menu-to{opacity:1;transform:none}
-.settings-list{display:flex;flex-direction:column;gap:10px;margin-top:18px}
-.settings-list .menu-item{min-height:56px;font-size:17px;background:var(--s);border:1px solid var(--l)}
-@media (pointer:coarse){.settings-btn{display:none!important}.top-row{margin-top:14px}}
-@media (orientation:landscape) and (max-height:540px){.top-row{margin:0!important}.settings-list{display:grid;grid-template-columns:1fr 1fr}}
+.drawer-bg{position:fixed;inset:0;z-index:18;background:var(--bk);opacity:0;visibility:hidden;transition:opacity .3s var(--e),visibility .3s}
+.drawer-bg.show{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:19;width:min(340px,86vw);display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 22px) max(18px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) 18px;background:var(--bg);border-left:1px solid var(--l);box-shadow:var(--e2);overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);visibility:hidden;transition:transform .32s var(--e),visibility .32s}
+.drawer.open{transform:none;visibility:visible}
+.drawer[style*=translate]{visibility:visible}
+.drawer-title{font:500 26px var(--sa);color:var(--i);letter-spacing:-.02em;margin-bottom:6px}
+.drawer-sub{font:500 11px var(--mo);letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin-top:4px}
+.settings-list,.drawer-toggles{display:flex;flex-direction:column;gap:8px}
+.drawer .menu-item{min-height:54px;font-size:16px;background:var(--s);border:1px solid var(--l)}
+.drawer .chart-toggle{justify-content:flex-start;height:48px;font-size:15px}
+.drawer-back{margin-top:auto}
+.chart-month{display:none}
+@media (pointer:coarse){.settings-btn{display:none!important}.top-row{margin-top:14px}
+.chart-wrap>.page-heading{display:none}
+.chart-month{display:flex}}
+@media (orientation:landscape) and (max-height:540px){.top-row{margin:0!important}
+.drawer{width:min(420px,56vw);padding-top:16px;gap:6px}.drawer-title{font-size:20px;margin:0}
+.drawer .menu-item{min-height:44px}.drawer .chart-toggle{height:38px}
+.chart-month{margin:0 0 6px}.chart-month .icon-button{width:36px;height:30px}.chart-month .cal-month-name{font-size:16px}}
 .main-panel,.workspace,.app-shell{overscroll-behavior-x:none}

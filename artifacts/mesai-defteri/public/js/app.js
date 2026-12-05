@@ -114,7 +114,7 @@ function mesaiDefteri() {
   };
 
   return {
-    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', chartRh: '', appMenu: false, from: 'ledger', view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
+    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', chartRh: '', appMenu: false, from: 'ledger', drawer: '', view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
     pat: null, patFirst: '', patMsg: '', newPattern: '', theme: document.documentElement?.dataset.theme || 'light', netShown: 0, year: new Date().getFullYear(), month: new Date().getMonth(),
     result: null, calcError: false, calcErrorMessage: '', modal: '', editingEntry: null, editingPerson: null,
     entryForm: {day: 1, ym: '', carry: false, mode: 'work', type: 'normal', hours: 2, hoursText: '2'}, hourPresets: [.5, 1, 1.5, 2, 3, 4],
@@ -132,15 +132,32 @@ function mesaiDefteri() {
     closer: {type: 'button', class: 'btn btn-icon close-button', '@click': 'closeModal()', 'aria-label': 'Kapat'},
     pad: t => ({':class': '{error:pat?.error}', '@pointerdown.prevent': `patDown($event,'${t}')`, '@pointermove.prevent': 'patMove($event)', '@pointerup': 'patUp()', '@pointercancel': 'patUp()'}),
     rowEv: Object.fromEntries('pointerdown pointerover contextmenu click'.split(' ').map(t => ['@' + t, 'cellEvent($event)'])),
-    rtCells: Array.from({length: 15}, (_, i) => `<rect class="rt-cell c${i % 4}" style="--d:${i * 40}ms" x="${38 + i % 5 * 13}" y="${53 + (i / 5 | 0) * 11}" width="11" height="9"/>`).join(''),
     avatar,
 
     init() {
       document.addEventListener('touchstart', () => {}, {passive: true}); // iOS :active için
-      // Sola kaydırınca ayarlar açılır, sağa kaydırınca kapanır
-      let sx = 0, sy = 0, ok = false;
-      addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; ok = !this.chief && (this.view === 'ledger' || this.view === 'settings') && !this.modal && e.touches.length === 1 && !e.target.closest('.pattern-pad,input,select,textarea'); }, {passive: true});
-      addEventListener('touchend', e => { if (!ok) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) this.view = dx < 0 ? 'settings' : 'ledger'; }, {passive: true});
+      // Çekmece: sola çekince açılır, parmağı izler; sağa çekince ya da dışına dokununca kapanır
+      let sx = 0, sy = 0, st = 0, mode = 0, el = null, base = 1, p = 1;
+      const bg = () => document.querySelector('.drawer-bg');
+      addEventListener('touchstart', e => {
+        const name = this.view === 'chart' ? 'chart' : 'settings', t = e.touches[0];
+        mode = (this.view === 'ledger' || this.view === 'chart') && !(this.chief && name === 'settings') && !this.modal && e.touches.length === 1 && !e.target.closest('.pattern-pad,input,select,textarea') ? 0 : -1;
+        if (this.drawer && this.drawer !== name) mode = -1;
+        el = document.querySelector(`.drawer[data-d=${name}]`); base = this.drawer === name ? 0 : 1; sx = t.clientX; sy = t.clientY; st = e.timeStamp;
+      }, {passive: true});
+      addEventListener('touchmove', e => {
+        if (mode < 0) return;
+        const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+        if (!mode) { if (Math.abs(dx) > 10 && Math.abs(dx) > 1.5 * Math.abs(dy) && (base ? dx < 0 : dx > 0)) mode = 1; else if (Math.abs(dy) > 10) mode = -1; else return; el.style.transition = bg().style.transition = 'none'; }
+        p = Math.min(1, Math.max(0, base + dx / el.offsetWidth));
+        el.style.transform = `translateX(${p * 100}%)`; bg().style.opacity = 1 - p; bg().style.visibility = 'visible';
+      }, {passive: true});
+      addEventListener('touchend', e => {
+        if (mode !== 1) return; mode = -1;
+        const v = (e.changedTouches[0].clientX - sx) / Math.max(1, e.timeStamp - st), open = v < -0.4 || (v <= 0.4 && p < 0.5);
+        el.style.transition = el.style.transform = ''; bg().removeAttribute('style');
+        this.drawer = open ? el.dataset.d : '';
+      }, {passive: true});
       const P = read('mesai-defteri-people');
       if (P === null) { // örnek veri: gün + tür (normal/holiday/bayram) + saat
         const pre = ymOf(new Date()) + '-', T = {n: 'normal', h: 'holiday', b: 'bayram'};
@@ -585,6 +602,8 @@ function mesaiDefteri() {
     },
 
     // ── Personel ──
+    go(v) { this.from = this.drawer ? 'settings' : 'ledger'; this.drawer = ''; this.view = v; },
+    back() { this.view = 'ledger'; if (this.from === 'settings') this.drawer = 'settings'; this.from = 'ledger'; },
     selectPerson(id) { if (CHIEF) return; this.selectedId = id; this.view = 'ledger'; },
     openPersonForm(person = null) {
       this.editingPerson = person; this.removePin = this.lockOpen = false; this.patReset();
