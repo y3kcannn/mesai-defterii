@@ -73,7 +73,7 @@
 </section>
 <aside class=summary-column>
 <section class="summary-card pay-card"><div class=panel-topline><div><svg class=section-ic x-i="wallet"/><span class=section-title>ÖDEME ÖZETİ</span></div><button class="btn btn-icon lock-button" x-show="hasLock(activePerson)&&!salaryLocked" @click=lockSalary() title=Kilitle><svg x-i="unlock"/></button></div>
-<div class=pin-lock x-show=salaryLocked><div class=pin-icon><svg x-i="lock"/></div><b>Maaş bilgileri gizli</b><p>Kilidi açmak için deseni çizin</p><template x-if=salaryLocked><div class=pattern-wrap><div class=pattern-pad x-bind="pad('unlock')"><svg viewBox="0 0 100 100" preserveAspectRatio=none aria-hidden=true><polyline :points="patPoints()"/></svg><template x-for="i in 9" :key=i><i :class="{on:patOn(i-1)}" :style=patDot(i-1)></i></template></div><small class=pin-error x-show=pat?.error>Desen hatalı</small></div></template></div>
+<div class=pin-lock x-show=salaryLocked><div class=pin-icon><svg x-i="lock"/></div><p>Kilidi açmak için deseni çizin</p><template x-if=salaryLocked><div class=pattern-wrap><div class=pattern-pad x-bind="pad('unlock')"><svg viewBox="0 0 100 100" preserveAspectRatio=none aria-hidden=true><polyline :points="patPoints()"/></svg><template x-for="i in 9" :key=i><i :class="{on:patOn(i-1)}" :style=patDot(i-1)></i></template></div><small class=pin-error x-show=pat?.error>Desen hatalı</small></div></template></div>
 <div class=pay-body x-show=!salaryLocked>
 <div class=net-block><div class=metric-label>NET ÖDENEN</div><div class=net-value x-ref=net x-text="netSlip?money(netShown):'—'"></div><div class=net-sub x-show=calcError><span class="status-square status-error"></span><span x-text=calcErrorMessage></span></div></div>
 <template x-if=netSlip><div class=slip>
