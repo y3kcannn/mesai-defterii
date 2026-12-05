@@ -114,7 +114,7 @@ function mesaiDefteri() {
   };
 
   return {
-    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', chartRh: '', appMenu: false, from: 'ledger', drawer: '', view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
+    today: new Date(), online: navigator.onLine, syncPending: 0, syncError: null, chief: CHIEF, chartMenu: false, chartCol: '', chartRh: '', appMenu: false, from: 'ledger', drawer: '', staffBack: false, view: CHIEF ? 'chart' : 'ledger', people: [], entries: [], selectedId: null, chartPrev: null, photoId: null, crop: null, crew: 'yol', lockOpen: false,
     pat: null, patFirst: '', patMsg: '', newPattern: '', theme: document.documentElement?.dataset.theme || 'light', netShown: 0, year: new Date().getFullYear(), month: new Date().getMonth(),
     result: null, calcError: false, calcErrorMessage: '', modal: '', editingEntry: null, editingPerson: null,
     entryForm: {day: 1, ym: '', carry: false, mode: 'work', type: 'normal', hours: 2, hoursText: '2'}, hourPresets: [.5, 1, 1.5, 2, 3, 4],
@@ -854,9 +854,11 @@ function mesaiDefteri() {
       } catch (e) { console.error('Eşitleme hatası:', e); }
     },
 
+    openStaff() { this.staffBack = true; this.modal = 'staff'; },
     closeModal() {
       if (this.chartPrev !== null) { this.selectedId = this.chartPrev; this.chartPrev = null; }
-      this.modal = ''; this.editingEntry = this.editingPerson = null;
+      if (this.modal === 'staff') this.staffBack = false;
+      this.modal = this.staffBack && ['person', 'photo', 'crop'].includes(this.modal) ? 'staff' : ''; this.editingEntry = this.editingPerson = null;
     },
     flash(date, ids) { this.flashKey = date; this.flashIds = ids || []; clearTimeout(this.flashTimer); this.flashTimer = setTimeout(() => { this.flashKey = ''; }, 700); },
     notify(msg) { this.toast = msg; clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => this.toast = '', 2600); },

@@ -778,3 +778,12 @@ html[data-theme=dark] .rt-scr{fill:var(--s2)}
 html[data-theme=dark] .rt-cell{fill:var(--lx)}
 .manage-intro{justify-content:flex-end;gap:12px}
 .cg-head>.cg-name{font:600 12px var(--sa);color:var(--t);letter-spacing:0;text-transform:none}@media (pointer:coarse){.cg-head>.cg-name{font-size:10px}}
+.staff-head-actions{display:flex;gap:8px;margin-left:auto}
+.staff-dialog .person-list{margin-top:10px}
+.staff-dialog .people-foot:not(:has(button:not([style*=none]))){display:none}
+.staff-dialog .person-list{border:0!important;background:none!important;box-shadow:none!important;margin:6px 0 0!important}
+.staff-dialog .person-row{padding:10px 0;gap:12px}
+.staff-dialog .person-row:first-child{border-top:0}
+.staff-dialog .avatar-btn .avatar,.staff-dialog .avatar-btn img{width:48px;height:48px}
+.staff-dialog .person-info>b{font-size:16px}.staff-dialog .person-info>span,.staff-dialog .person-meta{font-size:13px}
+.staff-dialog .row-actions .btn{width:40px;height:40px}
