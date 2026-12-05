@@ -772,3 +772,8 @@ html[data-theme=dark] .t-izin{--c:#79c08f}html[data-theme=dark] .t-list{--c:#dcb
 .drawer[data-d=chart] .drawer-back{min-height:40px;font-size:14px}
 @media (orientation:landscape) and (max-height:540px){.drawer[data-d=chart]{width:220px;padding:12px 12px calc(env(safe-area-inset-bottom) + 10px) 12px;gap:4px}.drawer[data-d=chart] .chart-toggle{height:32px;font-size:13px}.drawer[data-d=chart] .drawer-toggles{gap:4px}.drawer[data-d=chart] .drawer-title{font-size:17px}.drawer[data-d=chart] .drawer-back{min-height:34px;font-size:13px}}
 @media (orientation:portrait) and (max-width:760px){.drawer[data-d=chart]{display:none}}
+/* Döndür çizimi koyu temada da açık tonlu */
+html[data-theme=dark] .rt-body{fill:var(--s3);stroke:var(--t)}
+html[data-theme=dark] .rt-scr{fill:var(--s2)}
+html[data-theme=dark] .rt-cell{fill:var(--lx)}
+.manage-intro{justify-content:flex-end;gap:12px}
